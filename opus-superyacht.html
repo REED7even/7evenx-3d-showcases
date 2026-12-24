@@ -1,0 +1,3312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>141.6m OPUS Superyacht — Obsidian X-Ray Hero</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000000;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      outline: none;
+    }
+
+    /* Minimal dark-mode coating tuner panel (collapsible / hideable with H) */
+    #coating-panel {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 268px;
+      background: rgba(8, 8, 12, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #e4e6ec;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px;
+      z-index: 20;
+      user-select: none;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    #coating-panel.collapsed .panel-body {
+      display: none;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+    }
+    .panel-title {
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .panel-toggle {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    .panel-body {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ctrl-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 11px;
+    }
+    .ctrl-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #ffffff;
+      font-size: 11px;
+    }
+    .ctrl-row input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 2px;
+      outline: none;
+    }
+    .ctrl-row input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+    }
+    .panel-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .panel-btn {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e4e6ec;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .panel-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .panel-hint {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.38);
+      text-align: center;
+    }
+    .panel-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 2px 0;
+    }
+    .panel-subtitle {
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.56);
+    }
+    .color-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6px 8px;
+    }
+    .color-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 4px 6px;
+    }
+    .color-item span {
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.78);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .color-item input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .color-item input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    .color-item input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: 3px;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <aside id="coating-panel" class="collapsed">
+    <div class="panel-header" id="panel-header">
+      <span class="panel-title">Body Coating</span>
+      <button class="panel-toggle" id="panel-toggle" title="Collapse/Expand">+</button>
+    </div>
+    <div class="panel-body">
+      <div class="ctrl-row">
+        <div class="ctrl-label"><span>Rim Intensity</span><span class="ctrl-val" id="val-rim-int">0.62</span></div>
+        <input type="range" id="ctrl-rim-int" min="0" max="1.2" step="0.01" value="0.62" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-label"><span>Rim Tightness</span><span class="ctrl-val" id="val-rim-pow">6.8</span></div>
+        <input type="range" id="ctrl-rim-pow" min="2.0" max="14.0" step="0.1" value="6.8" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-label"><span>Top Sheen</span><span class="ctrl-val" id="val-spec">0.055</span></div>
+        <input type="range" id="ctrl-spec" min="0" max="0.35" step="0.005" value="0.055" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-label"><span>Upper Coat</span><span class="ctrl-val" id="val-top-diff">0.016</span></div>
+        <input type="range" id="ctrl-top-diff" min="0" max="0.12" step="0.002" value="0.016" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-label"><span>Arch &amp; Mast Scale</span><span class="ctrl-val" id="val-arch-scale">0.85</span></div>
+        <input type="range" id="ctrl-arch-scale" min="0" max="1.5" step="0.01" value="0.85" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-label"><span>Hull Height</span><span class="ctrl-val" id="val-hull-height">1.00</span></div>
+        <input type="range" id="ctrl-hull-height" min="0.75" max="3.00" step="0.01" value="1.00" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-label"><span>Hull Width</span><span class="ctrl-val" id="val-hull-width">1.00</span></div>
+        <input type="range" id="ctrl-hull-width" min="0.70" max="1.85" step="0.01" value="1.00" />
+      </div>
+      <div class="panel-divider"></div>
+      <div class="panel-subtitle">Component Colors</div>
+      <div class="color-grid">
+        <label class="color-item" style="grid-column: span 2;"><span>All Body</span><input type="color" id="col-all-body" value="#040406" /></label>
+        <label class="color-item"><span>Hull</span><input type="color" id="col-hull" value="#040406" /></label>
+        <label class="color-item"><span>Superstructure</span><input type="color" id="col-superstructure" value="#06070a" /></label>
+        <label class="color-item"><span>Sweeping Arches</span><input type="color" id="col-arches" value="#07080c" /></label>
+        <label class="color-item"><span>Mast &amp; Radomes</span><input type="color" id="col-mast" value="#08090d" /></label>
+        <label class="color-item"><span>Bridge &amp; Windows</span><input type="color" id="col-windows" value="#0c0d13" /></label>
+        <label class="color-item"><span>Foredeck</span><input type="color" id="col-foredeck" value="#050508" /></label>
+        <label class="color-item" style="grid-column: span 2;"><span>Doors &amp; Trim</span><input type="color" id="col-doors" value="#07080c" /></label>
+      </div>
+      <div class="panel-actions">
+        <button class="panel-btn" id="btn-reset-coat">Reset</button>
+        <button class="panel-btn" id="btn-copy-coat">Copy Config</button>
+      </div>
+      <div class="panel-actions">
+        <button class="panel-btn" id="btn-copy-html">Copy Full HTML</button>
+      </div>
+      <div class="panel-hint">Press H to hide / show panel</div>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // TOP-LEVEL CONFIGURATION — 141.6m OPUS SUPERYACHT
+    // Drop in a Blender-exported .glb URL to replace the procedural superyacht.
+    // =========================================================================
+    const CONFIG = {
+      MODEL_URL: '',
+      MODEL_TARGET_LENGTH: 141.6, // Real-world 141.6m OPUS LOA in meters
+      BACKGROUND_COLOR: 0x000000,
+
+      // Elevated front-starboard 3/4 hero angle framing wedge bow (right),
+      // full starboard profile, sweeping arches, and towering four-radome mast
+      CAMERA: {
+        fov: 35,
+        position: [-78.0, 24.0, 118.0],
+        target: [0.0, 12.4, -2.0],
+        parallaxStrengthX: 5.2,
+        parallaxStrengthY: 2.1,
+        parallaxDamping: 0.045,
+        enableOrbit: true,
+      },
+
+      // Sweeping bow-to-stern (+Z -> -Z) X-ray / laser scan shader
+      SCAN: {
+        cycleDuration: 9.0,   // Full loop duration in seconds
+        sweepDuration: 5.5,   // Active bow-to-stern sweep duration in seconds
+        startZ: 78.0,         // Ahead of wedge bow (+70.8m)
+        endZ: -80.0,          // Past stepped stern (-70.8m)
+        bandHalfWidth: 7.6,   // X-ray reveal band half-width (meters)
+        coreWidth: 0.34,      // Sharp pure-white laser core width (meters)
+      },
+
+      // Selective bloom calibration (keeps matte obsidian deep & sharp)
+      BLOOM: {
+        threshold: 0.88,
+        strength: 0.48,
+        radius: 0.38,
+      },
+
+      // Continuous underway cruise flow (m/s aft-streaming ocean around stationary hull)
+      CRUISE: {
+        flowSpeed: 14.0,
+      },
+
+      // Superyacht body obsidian surface coating (windows stay untracked & sharp)
+      COATING: {
+        rimIntensity: 0.62,
+        rimPower: 6.8,
+        topSheen: 0.055,
+        upperCoat: 0.016,
+        archMastScale: 0.85,
+        hullHeight: 1.00,
+        hullWidth: 1.00,
+      },
+    };
+
+    // =========================================================================
+    // RENDERER, SCENE, CAMERA & POST-PROCESSING
+    // =========================================================================
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      alpha: false,
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(CONFIG.BACKGROUND_COLOR);
+    scene.fog = new THREE.FogExp2(CONFIG.BACKGROUND_COLOR, 0.0026);
+
+    const camera = new THREE.PerspectiveCamera(
+      CONFIG.CAMERA.fov,
+      window.innerWidth / window.innerHeight,
+      0.5,
+      900
+    );
+    camera.position.set(...CONFIG.CAMERA.position);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(...CONFIG.CAMERA.target);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.minDistance = 54;
+    controls.maxDistance = 260;
+    controls.minPolarAngle = Math.PI * 0.14;
+    controls.maxPolarAngle = Math.PI * 0.488;
+    controls.enabled = CONFIG.CAMERA.enableOrbit;
+    controls.update();
+
+    const renderTarget = new THREE.WebGLRenderTarget(
+      window.innerWidth,
+      window.innerHeight,
+      {
+        type: THREE.HalfFloatType,
+        samples: Math.min(4, renderer.capabilities.maxSamples || 4),
+      }
+    );
+    const composer = new EffectComposer(renderer, renderTarget);
+    composer.addPass(new RenderPass(scene, camera));
+
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      CONFIG.BLOOM.strength,
+      CONFIG.BLOOM.radius,
+      CONFIG.BLOOM.threshold
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    // =========================================================================
+    // SHARED UNIFORMS FOR X-RAY LASER SCAN & OCEAN DATUM ANIMATION
+    // =========================================================================
+    const sharedUniforms = {
+      uTime: { value: 0 },
+      uScanZ: { value: CONFIG.SCAN.startZ },
+      uScanActive: { value: 0 },
+      uBandWidth: { value: CONFIG.SCAN.bandHalfWidth },
+      uCoreWidth: { value: CONFIG.SCAN.coreWidth },
+      uHullWidthScale: { value: CONFIG.COATING.hullWidth },
+    };
+
+    // =========================================================================
+    // CUSTOM GLSL SHADER: OBSIDIAN BODY + TIGHT FRESNEL + X-RAY LASER SCAN
+    // =========================================================================
+    const bodyCoatingMaterials = [];
+    const componentColorMaterials = {
+      hull: [],
+      superstructure: [],
+      arches: [],
+      mast: [],
+      windows: [],
+      foredeck: [],
+      doors: [],
+    };
+    const DEFAULT_COMPONENT_COLORS = {
+      hull: '#040406',
+      superstructure: '#06070a',
+      arches: '#07080c',
+      mast: '#08090d',
+      windows: '#0c0d13',
+      foredeck: '#050508',
+      doors: '#07080c',
+    };
+
+    function createObsidianScanMaterial(options = {}) {
+      const {
+        baseColor = new THREE.Color(0x040406),
+        fresnelIntensity = CONFIG.COATING.rimIntensity,
+        fresnelPower = CONFIG.COATING.rimPower,
+        specIntensity = CONFIG.COATING.topSheen,
+        topDiffuse = CONFIG.COATING.upperCoat,
+        coatingScale = 1.0,
+        ribSpacingZ = 2.6,
+        ribSpacingX = 2.8,
+        stringerSpacingY = 2.2,
+        xrayAlphaBoost = 1.0,
+        isArchMast = false,
+        trackCoating = true,
+        crownRimScale = 1.0,
+        componentGroup = null,
+      } = options;
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: sharedUniforms.uTime,
+          uScanZ: sharedUniforms.uScanZ,
+          uScanActive: sharedUniforms.uScanActive,
+          uBandWidth: sharedUniforms.uBandWidth,
+          uCoreWidth: sharedUniforms.uCoreWidth,
+          uBaseColor: { value: baseColor.clone() },
+          uFresnelIntensity: { value: fresnelIntensity * coatingScale },
+          uFresnelPower: { value: fresnelPower },
+          uSpecIntensity: { value: specIntensity * coatingScale },
+          uTopDiffuse: { value: topDiffuse * coatingScale },
+          uCrownRimScale: { value: crownRimScale },
+          uRibSpacingZ: { value: ribSpacingZ },
+          uRibSpacingX: { value: ribSpacingX },
+          uStringerSpacingY: { value: stringerSpacingY },
+          uXrayBoost: { value: xrayAlphaBoost },
+          // Symmetrical overhead studio lighting centered on X = 0
+          uKeyDir: { value: new THREE.Vector3(0.0, 0.96, 0.28).normalize() },
+          uRimDir: { value: new THREE.Vector3(0.0, 0.68, -0.73).normalize() },
+        },
+        vertexShader: /* glsl */ `
+          varying vec3 vWorldPos;
+          varying vec3 vLocalPos;
+          varying vec3 vWorldNormal;
+
+          void main() {
+            vLocalPos = position;
+            vec4 localPos = vec4(position, 1.0);
+            vec3 localNorm = normal;
+            #ifdef USE_INSTANCING
+              localPos = instanceMatrix * localPos;
+              localNorm = mat3(instanceMatrix) * localNorm;
+            #endif
+            vec4 worldPos = modelMatrix * localPos;
+            vWorldPos = worldPos.xyz;
+            vWorldNormal = normalize(mat3(modelMatrix) * localNorm);
+            gl_Position = projectionMatrix * viewMatrix * worldPos;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uTime;
+          uniform float uScanZ;
+          uniform float uScanActive;
+          uniform float uBandWidth;
+          uniform float uCoreWidth;
+          uniform vec3 uBaseColor;
+          uniform float uFresnelIntensity;
+          uniform float uFresnelPower;
+          uniform float uSpecIntensity;
+          uniform float uTopDiffuse;
+          uniform float uCrownRimScale;
+          uniform float uRibSpacingZ;
+          uniform float uRibSpacingX;
+          uniform float uStringerSpacingY;
+          uniform float uXrayBoost;
+          uniform vec3 uKeyDir;
+          uniform vec3 uRimDir;
+
+          varying vec3 vWorldPos;
+          varying vec3 vLocalPos;
+          varying vec3 vWorldNormal;
+
+          void main() {
+            vec3 N = normalize(vWorldNormal);
+            vec3 V = normalize(cameraPosition - vWorldPos);
+
+            // True grazing-silhouette Fresnel: uniform deep matte obsidian on front-facing planes,
+            // crisp silver-white edge outlines along chines, arches, bridge wings, and radomes
+            float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
+            float rimEdge = smoothstep(0.42, 0.0, ndotv);
+            float fresnel = pow(rimEdge, uFresnelPower * 0.42);
+
+            float topCatch = smoothstep(-0.15, 0.85, N.y) * 0.45 + 0.55;
+            vec3 H = normalize(uKeyDir + V);
+
+            // Gate Top Sheen & Upper Coat strictly to upward-facing surfaces (zero front washout)
+            float spec = pow(max(dot(N, H), 0.0), 64.0) * smoothstep(0.74, 0.98, N.y) * uSpecIntensity;
+            float keyDiff = max(dot(N, uKeyDir), 0.0) * smoothstep(0.54, 0.98, N.y) * uTopDiffuse;
+
+            // Subtle upper-aft crown rim tracing arches, radomes, and deck overhangs
+            float backRimAlign = smoothstep(0.14, 0.94, max(dot(N, uRimDir), 0.0) + max(N.y, 0.0) * 0.50);
+            float crownRim = pow(rimEdge, uFresnelPower * 0.52) * backRimAlign * 0.22 * uCrownRimScale;
+
+            vec3 restingCol = uBaseColor + vec3(0.95, 0.97, 1.0) * (keyDiff + spec);
+            restingCol += vec3(0.95, 0.97, 1.0) * (fresnel * uFresnelIntensity * topCatch + crownRim);
+
+            // ================================================================
+            // SWEEPING X-RAY / LASER SCAN BAND (BOW +Z -> STERN -Z)
+            // ================================================================
+            float dist = vWorldPos.z - uScanZ;
+            float absDist = abs(dist);
+
+            float bandWidthEff = dist > 0.0 ? uBandWidth * 1.15 : uBandWidth * 0.72;
+            float band = smoothstep(bandWidthEff, 0.0, absDist) * uScanActive;
+            float bandEase = band * band * (3.0 - 2.0 * band);
+
+            // Pure-white emissive laser core (> 1.0 triggers selective bloom cleanly)
+            float laserCore = exp(-pow(absDist / uCoreWidth, 2.0)) * uScanActive;
+            float laserHalo = exp(-pow(absDist / (uCoreWidth * 4.5), 2.0)) * uScanActive;
+
+            // Internal structural bulkhead frames (Z), longitudinal girders (X) & deck levels (Y)
+            float ribZPhase = fract(vWorldPos.z / uRibSpacingZ);
+            float ribZ = smoothstep(0.055, 0.0, abs(ribZPhase - 0.5));
+
+            float ribXPhase = fract(vWorldPos.x / uRibSpacingX);
+            float ribX = smoothstep(0.048, 0.0, abs(ribXPhase - 0.5));
+
+            float stringerYPhase = fract(vWorldPos.y / uStringerSpacingY);
+            float stringerY = smoothstep(0.045, 0.0, abs(stringerYPhase - 0.5));
+
+            float structure = max(ribZ * 0.92, max(ribX * 0.52, stringerY * 0.42));
+
+            float xrayRim = pow(1.0 - ndotv, 2.4);
+            float xrayDepth = (0.05 + xrayRim * 0.42 + structure * (0.58 + 0.55 * xrayRim)) * bandEase * uXrayBoost;
+
+            vec3 xrayCol = vec3(0.88, 0.94, 1.0) * xrayDepth;
+            vec3 laserCol = vec3(1.0, 1.0, 1.0) * (laserCore * 1.45 + laserHalo * 0.30);
+
+            vec3 finalCol = mix(restingCol, restingCol * 0.45 + xrayCol, bandEase * 0.85) + laserCol;
+
+            gl_FragColor = vec4(finalCol, 1.0);
+          }
+        `,
+      });
+
+      mat.userData.coatingScale = coatingScale;
+      mat.userData.isArchMast = isArchMast;
+      if (trackCoating) bodyCoatingMaterials.push(mat);
+      if (componentGroup && componentColorMaterials[componentGroup]) {
+        componentColorMaterials[componentGroup].push(mat);
+      }
+      return mat;
+    }
+
+    // =========================================================================
+    // INTERNAL SKELETAL BULKHEADS & WIREFRAMES (VISIBLE ONLY INSIDE SCAN BAND)
+    // =========================================================================
+    function createInternalXrayMaterial() {
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uScanZ: sharedUniforms.uScanZ,
+          uScanActive: sharedUniforms.uScanActive,
+          uBandWidth: sharedUniforms.uBandWidth,
+        },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: /* glsl */ `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 worldPos = modelMatrix * vec4(position, 1.0);
+            vWorldPos = worldPos.xyz;
+            gl_Position = projectionMatrix * viewMatrix * worldPos;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uScanZ;
+          uniform float uScanActive;
+          uniform float uBandWidth;
+          varying vec3 vWorldPos;
+
+          void main() {
+            float dist = abs(vWorldPos.z - uScanZ);
+            float reveal = smoothstep(uBandWidth * 0.94, 0.0, dist) * uScanActive;
+            if (reveal < 0.01) discard;
+            float alpha = reveal * 0.68;
+            gl_FragColor = vec4(vec3(0.92, 0.96, 1.0) * (0.9 + reveal * 0.65), alpha);
+          }
+        `,
+      });
+    }
+
+    // Crisp non-blooming luminous white accent material (helipad markings, deck trim)
+    function createCrispLineMaterial(brightness = 0.82, opacity = 0.96) {
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uScanZ: sharedUniforms.uScanZ,
+          uScanActive: sharedUniforms.uScanActive,
+          uBrightness: { value: brightness },
+          uOpacity: { value: opacity },
+        },
+        transparent: opacity < 1.0,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+        vertexShader: /* glsl */ `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uScanZ;
+          uniform float uScanActive;
+          uniform float uBrightness;
+          uniform float uOpacity;
+          varying vec3 vWorldPos;
+          void main() {
+            float boost = exp(-pow((vWorldPos.z - uScanZ) / 1.15, 2.0)) * uScanActive * 1.10;
+            gl_FragColor = vec4(vec3(uBrightness + boost), uOpacity);
+          }
+        `,
+      });
+    }
+
+    // =========================================================================
+    // PHYSICALLY SIMULATED DARK OBSIDIAN OCEAN WATER (5-WAVE GERSTNER + fBm)
+    // Strictly zero wireframe grid, radar rings, or X-ray scan projection.
+    // =========================================================================
+    const OCEAN_WAVES = [
+      // [dirX, dirZ, wavelength (m), steepness, speedMul]
+      [-0.548, -0.836, 68.0, 0.032, 1.00], // Primary long ocean swell
+      [ 0.419, -0.908, 41.0, 0.030, 1.05], // Secondary crossing swell
+      [-0.821, -0.571, 24.5, 0.026, 1.10], // Medium diagonal chop
+      [ 0.760, -0.650, 14.8, 0.022, 1.15], // Short wind wave
+      [-0.221, -0.975,  9.2, 0.018, 1.20], // Fine surface wave
+    ];
+
+    // Evaluate analytical Gerstner vertical elevation in JS for hydrostatic buoyancy coupling
+    function sampleOceanHeight(x, z, time) {
+      const zAdv = z + time * CONFIG.CRUISE.flowSpeed * 0.55;
+      let y = 0.0;
+      for (let i = 0; i < OCEAN_WAVES.length; i++) {
+        const [dx, dz, wl, steep, spd] = OCEAN_WAVES[i];
+        const k = (Math.PI * 2) / wl;
+        const amp = steep / k;
+        const omega = Math.sqrt(9.81 * k) * spd;
+        const phase = k * (dx * x + dz * zAdv) - omega * time;
+        y += amp * Math.sin(phase);
+      }
+      return y;
+    }
+
+    function createRealisticOcean() {
+      const geo = new THREE.PlaneGeometry(480, 480, 260, 260);
+      geo.rotateX(-Math.PI / 2);
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: sharedUniforms.uTime,
+          uCruiseSpeed: { value: CONFIG.CRUISE.flowSpeed },
+          uHullWidthScale: sharedUniforms.uHullWidthScale,
+          uKeyDir: { value: new THREE.Vector3(0.0, 0.96, 0.28).normalize() },
+          uRimDir: { value: new THREE.Vector3(0.0, 0.68, -0.73).normalize() },
+        },
+        vertexShader: /* glsl */ `
+          uniform float uTime;
+          uniform float uCruiseSpeed;
+          uniform float uHullWidthScale;
+
+          varying vec3 vWorldPos;
+          varying vec3 vGerstnerNormal;
+          varying float vWaveHeight;
+          varying float vHullDist;
+          varying float vBowWave;
+
+          // Analytical waterline half-beam of the 141.6m OPUS hull at world z
+          // Synced dynamically with baseline 13.8m beam and uHullWidthScale
+          float hullWaterlineHalfBeam(float z) {
+            if (z > 63.5 || z < -70.8) return 0.0;
+            float hb = 12.6 * uHullWidthScale;
+            if (z > 18.0) {
+              float t = clamp((63.5 - z) / (63.5 - 18.0), 0.0, 1.0);
+              hb *= pow(t, 1.20);
+            } else if (z < -26.0) {
+              float t = clamp((z - (-70.8)) / (-26.0 - (-70.8)), 0.0, 1.0);
+              hb *= mix(0.68, 1.0, smoothstep(0.0, 1.0, pow(t, 0.54)));
+            }
+            return hb;
+          }
+
+          float computeHullDist(vec2 p) {
+            float zClamped = clamp(p.y, -70.8, 63.5);
+            float hb = hullWaterlineHalfBeam(zClamped);
+            float dx = abs(p.x) - hb;
+            float dz = max(p.y - 63.5, -70.8 - p.y);
+            return max(dx, dz);
+          }
+
+          void addGerstnerWave(
+            vec2 dir,
+            float wavelength,
+            float steepness,
+            float speedMul,
+            vec2 xz,
+            float atten,
+            inout vec3 disp,
+            inout vec3 dPdx,
+            inout vec3 dPdz
+          ) {
+            float k = 6.28318530718 / wavelength;
+            float amp = (steepness / k) * atten;
+            float omega = sqrt(9.81 * k) * speedMul;
+            float phase = k * dot(dir, xz) - omega * uTime;
+            float c = cos(phase);
+            float s = sin(phase);
+
+            float q = 2.35; // Horizontal crest sharpening (sum q*steepness < 0.35 -> zero looping)
+            float qa = q * amp;
+            float ka = k * amp;
+            float qka = q * ka;
+
+            disp.x += dir.x * qa * c;
+            disp.z += dir.y * qa * c;
+            disp.y += amp * s;
+
+            dPdx.x -= dir.x * dir.x * qka * s;
+            dPdx.y += dir.x * ka * c;
+            dPdx.z -= dir.x * dir.y * qka * s;
+
+            dPdz.x -= dir.x * dir.y * qka * s;
+            dPdz.y += dir.y * ka * c;
+            dPdz.z -= dir.y * dir.y * qka * s;
+          }
+
+          void main() {
+            vec4 worldBase = modelMatrix * vec4(position, 1.0);
+            vec2 xz = worldBase.xz;
+            float r = length(xz);
+
+            // Hull footprint distance: negative inside hull, positive in open sea
+            float hDist = computeHullDist(xz);
+            vHullDist = hDist;
+
+            // Attenuate wave displacement cleanly inside the hull so waves never poke through lower decks
+            float hullAtten = smoothstep(-1.8, 3.2, hDist);
+            // Smoothly flatten displacement near outer horizon fade
+            float horizonAtten = 1.0 - smoothstep(135.0, 225.0, r);
+            float atten = hullAtten * horizonAtten;
+
+            vec3 disp = vec3(0.0);
+            vec3 dPdx = vec3(1.0, 0.0, 0.0);
+            vec3 dPdz = vec3(0.0, 0.0, 1.0);
+
+            // 5 layered directional Gerstner swells advected aft (+Z -> -Z) by cruise flow
+            vec2 xzAdv = vec2(xz.x, xz.y + uTime * uCruiseSpeed * 0.55);
+            addGerstnerWave(vec2(-0.548, -0.836), 68.0, 0.032, 1.00, xzAdv, atten, disp, dPdx, dPdz);
+            addGerstnerWave(vec2( 0.419, -0.908), 41.0, 0.030, 1.05, xzAdv, atten, disp, dPdx, dPdz);
+            addGerstnerWave(vec2(-0.821, -0.571), 24.5, 0.026, 1.10, xzAdv, atten, disp, dPdx, dPdz);
+            addGerstnerWave(vec2( 0.760, -0.650), 14.8, 0.022, 1.15, xzAdv, atten, disp, dPdx, dPdz);
+            addGerstnerWave(vec2(-0.221, -0.975),  9.2, 0.018, 1.20, xzAdv, atten, disp, dPdx, dPdz);
+
+            // Strengthened physical V-shaped Kelvin bow wave crest streaming aft from the raked cutwater (+63.5)
+            float zFromBow = 63.5 - xz.y;
+            float bowCrest = 0.0;
+            if (zFromBow > -4.0 && hDist > -0.5) {
+              float zPos = max(zFromBow, 0.0);
+              float kelvinArm = abs(abs(xz.x) - (zPos * 0.34 + 0.9));
+              float armEnv = exp(-pow(kelvinArm / (3.6 + zPos * 0.036), 2.0));
+              float bowShoulder = exp(-pow((xz.y - 62.0) / 6.2, 2.0)) * exp(-pow(abs(xz.x) / 4.8, 2.0));
+              float longitudinalEnv = smoothstep(-2.5, 6.5, zFromBow) * smoothstep(165.0, 26.0, zFromBow);
+              float wakeOsc = sin(zPos * 0.44 - uTime * uCruiseSpeed * 0.34) * 0.5 + 0.5;
+              bowCrest = (armEnv * longitudinalEnv * (0.20 + 0.12 * wakeOsc) + bowShoulder * 0.24) * hullAtten;
+              disp.y += bowCrest;
+            }
+            vBowWave = bowCrest;
+
+            // Keep interior hull cutout slightly below waterline so beach club/keel stay watertight
+            float interiorDip = (1.0 - smoothstep(-1.6, 0.6, hDist)) * -0.25;
+            disp.y += interiorDip;
+
+            vec3 displacedWorld = worldBase.xyz + disp;
+            vWorldPos = displacedWorld;
+            vWaveHeight = disp.y;
+
+            // Exact analytical Gerstner surface normal (T_z x T_x points +Y up in right-handed space)
+            vGerstnerNormal = normalize(cross(dPdz, dPdx));
+
+            gl_Position = projectionMatrix * viewMatrix * vec4(displacedWorld, 1.0);
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uTime;
+          uniform float uCruiseSpeed;
+          uniform float uHullWidthScale;
+          uniform vec3 uKeyDir;
+          uniform vec3 uRimDir;
+
+          varying vec3 vWorldPos;
+          varying vec3 vGerstnerNormal;
+          varying float vWaveHeight;
+          varying float vHullDist;
+          varying float vBowWave;
+
+          // Smooth hash & value noise for multi-octave capillary ripples & seafoam breakup
+          float hash21(vec2 p) {
+            p = fract(p * vec2(127.1, 311.7));
+            p += dot(p, p + 34.53);
+            return fract(p.x * p.y);
+          }
+
+          float vnoise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            vec2 u = f * f * (3.0 - 2.0 * f);
+            float a = hash21(i);
+            float b = hash21(i + vec2(1.0, 0.0));
+            float c = hash21(i + vec2(0.0, 1.0));
+            float d = hash21(i + vec2(1.0, 1.0));
+            return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+          }
+
+          const mat2 ROT_OCT = mat2(0.80, -0.60, 0.60, 0.80);
+
+          // 4-octave animated capillary water heightfield rushing aft (+Z -> -Z) with cruise flow
+          float capillaryHeight(vec2 p) {
+            float flow = uTime * uCruiseSpeed;
+            vec2 pFlow = vec2(p.x, p.y + flow * 0.72);
+            float sum = 0.0;
+            float amp = 0.50;
+            vec2 q = pFlow * 0.24 + vec2(-uTime * 0.25, uTime * 0.35);
+            sum += vnoise(q) * amp;
+
+            q = ROT_OCT * (vec2(p.x, p.y + flow * 0.88) * 0.56) + vec2(uTime * 0.40, uTime * 0.30);
+            sum += vnoise(q) * (amp * 0.52);
+
+            q = ROT_OCT * (ROT_OCT * (vec2(p.x, p.y + flow * 1.05) * 1.28)) + vec2(-uTime * 0.65, -uTime * 0.45);
+            sum += vnoise(q) * (amp * 0.26);
+
+            q = vec2(p.x, p.y + flow * 1.18) * 2.75 + vec2(uTime * 0.85, -uTime * 0.72);
+            sum += vnoise(q) * (amp * 0.13);
+            return sum;
+          }
+
+          float fbmFoam(vec2 p) {
+            float v = 0.0;
+            float a = 0.52;
+            for (int i = 0; i < 4; i++) {
+              v += vnoise(p) * a;
+              p = ROT_OCT * p * 2.08 + vec2(17.3, -11.7);
+              a *= 0.5;
+            }
+            return v;
+          }
+
+          void main() {
+            vec2 p = vWorldPos.xz;
+            float r = length(p);
+            vec3 toCam = cameraPosition - vWorldPos;
+            float camDist = length(toCam);
+            vec3 V = toCam / max(camDist, 0.001);
+
+            // 1. Blend analytical Gerstner normal with animated multi-octave capillary micro-ripples
+            float eps = 0.16;
+            float hC = capillaryHeight(p);
+            float hX = capillaryHeight(p + vec2(eps, 0.0));
+            float hZ = capillaryHeight(p + vec2(0.0, eps));
+            float microFade = 1.0 - smoothstep(45.0, 200.0, camDist);
+            float microStrength = 0.24 * microFade;
+            vec3 microSlope = vec3((hC - hX) / eps, 0.0, (hC - hZ) / eps) * microStrength;
+
+            vec3 N = normalize(vGerstnerNormal + microSlope);
+            if (dot(N, V) < 0.0) N = normalize(N - V * (dot(N, V) - 0.02));
+
+            // 2. Deep abyssal obsidian water absorption & subtle crest scatter
+            vec3 abyssCol = vec3(0.004, 0.007, 0.015); // #010204 in troughs
+            vec3 slopeCol = vec3(0.019, 0.031, 0.055); // #05080e on mid-slopes/crests
+            float crestFactor = smoothstep(-0.32, 0.44, vWaveHeight);
+            float slopeTilt = clamp(1.0 - N.y, 0.0, 1.0);
+            vec3 waterBody = mix(abyssCol, slopeCol, crestFactor * 0.72 + slopeTilt * 0.45);
+
+            // Subtle dark slate-teal subsurface glow on thin forward wave crests
+            float sss = pow(max(dot(V, -uKeyDir), 0.0), 3.0) * crestFactor * 0.035;
+            waterBody += vec3(0.04, 0.075, 0.12) * sss;
+
+            // 3. Physical Schlick Fresnel (F0 = 0.02) + nocturnal slate-silver sky dome reflection
+            float ndotv = clamp(dot(N, V), 0.0, 1.0);
+            float fresnel = 0.02 + 0.98 * pow(1.0 - ndotv, 5.0);
+
+            vec3 R = reflect(-V, N);
+            float skyElev = clamp(R.y, 0.0, 1.0);
+            vec3 skyHorizon = vec3(0.095, 0.118, 0.165);
+            vec3 skyZenith  = vec3(0.010, 0.014, 0.024);
+            vec3 skyRefl = mix(skyHorizon, skyZenith, pow(skyElev, 0.48));
+
+            // Soft overhead studio strip reflection so wave slopes read with liquid curvature
+            float stripCatch = exp(-pow(R.x * 2.2, 2.0)) * smoothstep(0.05, 0.65, R.y) * 0.085;
+            skyRefl += vec3(0.76, 0.84, 0.96) * stripCatch;
+
+            vec3 oceanCol = mix(waterBody, skyRefl, fresnel * 0.76);
+
+            // 4. Crisp specular glints from key & rim lights (kept strictly below 0.88 bloom threshold)
+            vec3 Hkey = normalize(uKeyDir + V);
+            vec3 Hrim = normalize(uRimDir + V);
+            float specKeySharp = pow(max(dot(N, Hkey), 0.0), 180.0) * 0.64;
+            float specKeyBroad = pow(max(dot(N, Hkey), 0.0), 28.0) * 0.055;
+            float specRimSharp = pow(max(dot(N, Hrim), 0.0), 140.0) * 0.44;
+            vec3 specCol = vec3(0.86, 0.92, 1.0) * (specKeySharp + specKeyBroad)
+                         + vec3(0.78, 0.86, 0.98) * specRimSharp;
+            oceanCol += specCol * (0.28 + 0.72 * fresnel);
+
+            // 5. Hydrodynamic Hull Contact AO, Waterline Foam Collar & Kelvin / Stern Wake
+            // Deep waterline contact ambient occlusion hugging the 141.6m hull perimeter
+            float contactAO = 1.0 - smoothstep(-0.5, 9.5, vHullDist);
+            float hullUnderAO = exp(-pow(p.x / (21.5 * uHullWidthScale), 2.0) - pow((p.y + 2.0) / 76.0, 2.0));
+            float totalAO = clamp(contactAO * 0.82 + hullUnderAO * 0.48, 0.0, 0.90);
+            oceanCol *= (1.0 - totalAO * 0.82);
+
+            // Multi-octave organic foam texture streaming continuously aft (+Z -> -Z)
+            float flowZ = uTime * uCruiseSpeed;
+            float foamNoiseA = fbmFoam(vec2(p.x * 0.32, (p.y + flowZ * 0.85) * 0.16));
+            float foamNoiseB = fbmFoam(vec2(p.x * 0.88, (p.y + flowZ * 1.15) * 0.42));
+            float foamTex = smoothstep(0.38, 0.76, foamNoiseA * 0.60 + foamNoiseB * 0.40);
+
+            // A) Lively aerated spray & foam collar streaming along the hull flanks & bow entry
+            float bowSprayBoost = 1.0 + 0.55 * exp(-pow((p.y - 60.0) / 14.0, 2.0));
+            float collarBand = smoothstep(-0.35, 0.30, vHullDist) * (1.0 - smoothstep(0.65, 4.0, vHullDist));
+            float collarFoam = collarBand * (0.36 + 0.64 * foamTex) * 0.42 * bowSprayBoost;
+
+            // B) Strengthened V-shaped Kelvin bow wave foam streaks streaming aft from bow cutwater (+63.5)
+            float zFromBow = 63.5 - p.y;
+            float kelvinFoam = 0.0;
+            if (zFromBow > 0.0 && vHullDist > 0.0) {
+              float kelvinEnv = smoothstep(0.0, 10.0, zFromBow) * smoothstep(168.0, 34.0, zFromBow);
+              float arm1 = exp(-pow((abs(p.x) - (zFromBow * 0.34 + 0.9)) / (2.4 + zFromBow * 0.034), 2.0));
+              float arm2 = exp(-pow((abs(p.x) - (zFromBow * 0.23 + 0.6)) / (1.9 + zFromBow * 0.028), 2.0));
+              float wavePulse = 0.65 + 0.35 * sin(zFromBow * 0.42 - flowZ * 0.34);
+              kelvinFoam = (arm1 * 0.70 + arm2 * 0.38) * kelvinEnv * foamTex * wavePulse * 0.36;
+            }
+
+            // C) Aerated turbulent twin-propeller stern wake streaming continuously aft (z < -65)
+            float sternDist = -65.0 - p.y;
+            float sternWakeFoam = 0.0;
+            if (sternDist > 0.0) {
+              float wakeHalfW = 9.0 * uHullWidthScale + sternDist * 0.115;
+              float wakeLat = exp(-pow(p.x / wakeHalfW, 2.0));
+              float wakeLong = smoothstep(0.0, 5.5, sternDist) * (1.0 - smoothstep(55.0, 145.0, sternDist));
+              float propWash = exp(-pow((abs(p.x) - (4.2 * uHullWidthScale + sternDist * 0.048)) / (2.6 + sternDist * 0.032), 2.0));
+              float wakeNoise = fbmFoam(vec2(p.x * 0.46, (p.y + flowZ * 1.35) * 0.14));
+              float streaky = smoothstep(0.35, 0.74, wakeNoise);
+              sternWakeFoam = (wakeLat * 0.58 + propWash * 0.78) * wakeLong * streaky * 0.44;
+            }
+
+            // Subtle wave-crest foam breakup on steep bow wave & rolling ocean crests
+            float bowCrestFoam = smoothstep(0.10, 0.28, vBowWave) * foamTex * 0.24;
+            float swellCrestFoam = smoothstep(0.34, 0.58, vWaveHeight) * foamTex * 0.14 * smoothstep(2.0, 12.0, vHullDist);
+
+            float foamAmount = clamp(collarFoam + kelvinFoam + sternWakeFoam + bowCrestFoam + swellCrestFoam, 0.0, 0.58);
+            vec3 foamCol = vec3(0.58, 0.66, 0.76);
+            oceanCol = mix(oceanCol, foamCol, foamAmount);
+
+            // Clamp strictly below 0.88 bloom threshold so ocean glints stay crisp & never smear
+            oceanCol = min(oceanCol, vec3(0.84));
+
+            // 6. Seamless radial horizon fade into pure #000000 (110m -> 210m)
+            float horizonFade = 1.0 - smoothstep(110.0, 210.0, r);
+            vec3 finalCol = oceanCol * horizonFade;
+
+            gl_FragColor = vec4(finalCol, 1.0);
+          }
+        `,
+      });
+
+      const ocean = new THREE.Mesh(geo, mat);
+      ocean.position.y = 0;
+      ocean.name = 'RealisticObsidianOcean';
+      return ocean;
+    }
+
+    // =========================================================================
+    // RESPONSIVE FOV HELPER
+    // =========================================================================
+    function updateResponsiveFov() {
+      const aspect = window.innerWidth / window.innerHeight;
+      const targetAspect = 16 / 9;
+      if (aspect < targetAspect) {
+        const vFovRad = THREE.MathUtils.degToRad(CONFIG.CAMERA.fov);
+        const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * targetAspect);
+        const newVFov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hFovRad / 2) / aspect));
+        camera.fov = Math.min(62, newVFov);
+      } else {
+        camera.fov = CONFIG.CAMERA.fov;
+      }
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+    }
+    updateResponsiveFov();
+
+    // =========================================================================
+    // LOFTING & PROCEDURAL GEOMETRY HELPERS (WELDED SEAMS + POLE AVERAGING)
+    // =========================================================================
+    function buildLoftAndWire(rings, { ringStep = 2, stringerStep = 4, flipWinding = false } = {}) {
+      const numRings = rings.length;
+      const ptsPerRing = rings[0].length;
+      const ringStride = ptsPerRing + 1;
+
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+
+      for (let r = 0; r < numRings; r++) {
+        const u = r / Math.max(1, numRings - 1);
+        for (let p = 0; p <= ptsPerRing; p++) {
+          const vPt = rings[r][p % ptsPerRing];
+          positions.push(vPt.x, vPt.y, vPt.z);
+          uvs.push(u, p / ptsPerRing);
+        }
+      }
+
+      for (let r = 0; r < numRings - 1; r++) {
+        for (let p = 0; p < ptsPerRing; p++) {
+          const a = r * ringStride + p;
+          const b = r * ringStride + p + 1;
+          const c = (r + 1) * ringStride + p;
+          const d = (r + 1) * ringStride + p + 1;
+          if (flipWinding) {
+            indices.push(a, b, c);
+            indices.push(b, d, c);
+          } else {
+            indices.push(a, c, b);
+            indices.push(b, c, d);
+          }
+        }
+      }
+
+      const solidGeo = new THREE.BufferGeometry();
+      solidGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      solidGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      solidGeo.setIndex(indices);
+      solidGeo.computeVertexNormals();
+
+      // Weld seam normals across p = 0 and p = ptsPerRing for continuous smooth shading
+      const normAttr = solidGeo.attributes.normal;
+      for (let r = 0; r < numRings; r++) {
+        const i0 = r * ringStride;
+        const i1 = r * ringStride + ptsPerRing;
+        const nx = normAttr.getX(i0) + normAttr.getX(i1);
+        const ny = normAttr.getY(i0) + normAttr.getY(i1);
+        const nz = normAttr.getZ(i0) + normAttr.getZ(i1);
+        const len = Math.hypot(nx, ny, nz) || 1.0;
+        normAttr.setXYZ(i0, nx / len, ny / len, nz / len);
+        normAttr.setXYZ(i1, nx / len, ny / len, nz / len);
+      }
+
+      // Average normals across collapsed pole rings so Fresnel never spikes into a bright dot
+      for (const rPole of [0, numRings - 1]) {
+        const pFirst = rings[rPole][0];
+        const pOpp = rings[rPole][Math.floor(ptsPerRing / 2)];
+        if (pFirst.distanceToSquared(pOpp) < 1e-8) {
+          let nx = 0, ny = 0, nz = 0;
+          for (let p = 0; p < ptsPerRing; p++) {
+            const idx = rPole * ringStride + p;
+            nx += normAttr.getX(idx);
+            ny += normAttr.getY(idx);
+            nz += normAttr.getZ(idx);
+          }
+          const len = Math.hypot(nx, ny, nz) || 1.0;
+          nx /= len; ny /= len; nz /= len;
+          for (let p = 0; p <= ptsPerRing; p++) {
+            normAttr.setXYZ(rPole * ringStride + p, nx, ny, nz);
+          }
+        }
+      }
+      normAttr.needsUpdate = true;
+
+      // Structural blueprint wireframe lines (revealed ONLY inside X-ray laser scan band)
+      const wirePts = [];
+      for (let r = 0; r < numRings; r += ringStep) {
+        for (let p = 0; p < ptsPerRing; p++) {
+          const v1 = rings[r][p];
+          const v2 = rings[r][(p + 1) % ptsPerRing];
+          wirePts.push(v1.x, v1.y, v1.z, v2.x, v2.y, v2.z);
+        }
+      }
+      for (let p = 0; p < ptsPerRing; p += stringerStep) {
+        for (let r = 0; r < numRings - 1; r++) {
+          const v1 = rings[r][p];
+          const v2 = rings[r + 1][p];
+          wirePts.push(v1.x, v1.y, v1.z, v2.x, v2.y, v2.z);
+        }
+      }
+
+      const wireGeo = new THREE.BufferGeometry();
+      wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(wirePts, 3));
+
+      return { solidGeo, wireGeo };
+    }
+
+    // Build a closed watertight lofted tube along any 3D curve with arbitrary 2D cross-section profile
+    function buildCurveLoft(curve, steps, profileFn, { ringStep = 3, stringerStep = 2 } = {}) {
+      const rings = [];
+      const worldUp = new THREE.Vector3(0, 1, 0);
+
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const center = curve.getPointAt(t);
+        const tangent = curve.getTangentAt(t).normalize();
+        const right = new THREE.Vector3().crossVectors(worldUp, tangent);
+        if (right.lengthSq() < 1e-5) right.set(1, 0, 0);
+        right.normalize();
+        const up = new THREE.Vector3().crossVectors(tangent, right).normalize();
+
+        const prof2D = profileFn(t);
+        const ring = prof2D.map(([px, py]) =>
+          center.clone().addScaledVector(right, px).addScaledVector(up, py)
+        );
+        rings.push(ring);
+      }
+
+      // Seal both ends cleanly with collapsed pole rings
+      const pStart = curve.getPointAt(0);
+      const pEnd = curve.getPointAt(1);
+      const ptsPerRing = rings[0].length;
+      rings.unshift(Array.from({ length: ptsPerRing }, () => pStart.clone()));
+      rings.push(Array.from({ length: ptsPerRing }, () => pEnd.clone()));
+
+      // Verify outward triangle normal at mid-span to guarantee outward winding
+      const midR = Math.floor(rings.length * 0.5);
+      const cMid = curve.getPointAt(0.5);
+      const vA = rings[midR][0];
+      const vB = rings[midR][1];
+      const vC = rings[midR + 1][0];
+      const triN = new THREE.Vector3().subVectors(vC, vA).cross(new THREE.Vector3().subVectors(vB, vA));
+      const outDir = new THREE.Vector3().subVectors(vA, cMid);
+      const flipWinding = triN.dot(outDir) < 0;
+
+      return buildLoftAndWire(rings, { ringStep, stringerStep, flipWinding });
+    }
+
+    // Smooth nautical planform shape (tapered rounded bow front + parallel sides + rounded aft overhang)
+    function makeDeckPlanformPoints(zFwd, zAft, halfW, bowTaper = 0.58, sternRound = 0.65, samples = 56) {
+      const pts = [];
+      const len = zFwd - zAft;
+      const zCenter = (zFwd + zAft) * 0.5;
+      const halfL = len * 0.5;
+
+      for (let i = 0; i < samples; i++) {
+        const theta = (i / samples) * Math.PI * 2;
+        const c = Math.cos(theta); // +1 = forward (+Z), -1 = aft (-Z)
+        const s = Math.sin(theta); // +1 = port (+X), -1 = starboard (-X)
+
+        // Superellipse longitudinal distribution
+        const zNorm = Math.sign(c) * Math.pow(Math.abs(c), 0.72);
+        const z = zCenter + zNorm * halfL;
+
+        // Lateral width tapers gracefully forward and rounds cleanly aft
+        let wFactor = Math.pow(Math.abs(s), 0.62);
+        if (zNorm > 0) {
+          const f = THREE.MathUtils.smoothstep(zNorm, 0.15, 1.0);
+          wFactor *= THREE.MathUtils.lerp(1.0, bowTaper, f * 0.78);
+        } else {
+          const a = THREE.MathUtils.smoothstep(-zNorm, 0.25, 1.0);
+          wFactor *= THREE.MathUtils.lerp(1.0, sternRound, a * 0.55);
+        }
+        const x = Math.sign(s) * halfW * wFactor;
+        pts.push(new THREE.Vector2(x, z));
+      }
+      return pts;
+    }
+
+    // Build a 3D raised "OPUS" architectural wordmark group from crisp beveled vector shapes
+    function buildOpusWordmark(letterHeight = 0.85, depth = 0.08, material) {
+      const group = new THREE.Group();
+      const extrudeOpts = {
+        depth,
+        bevelEnabled: true,
+        bevelThickness: depth * 0.22,
+        bevelSize: depth * 0.18,
+        bevelSegments: 2,
+        curveSegments: 12,
+      };
+      const h = letterHeight;
+      const w = h * 0.72;
+      const t = h * 0.17;
+      const spacing = h * 0.96;
+
+      // Letter O
+      const sO = new THREE.Shape();
+      sO.absellipse(0, 0, w * 0.52, h * 0.5, 0, Math.PI * 2, false, 0);
+      const hO = new THREE.Path();
+      hO.absellipse(0, 0, w * 0.52 - t, h * 0.5 - t, 0, Math.PI * 2, true, 0);
+      sO.holes.push(hO);
+
+      // Letter P
+      const sP = new THREE.Shape();
+      sP.moveTo(-w * 0.45, -h * 0.5);
+      sP.lineTo(-w * 0.45, h * 0.5);
+      sP.lineTo(w * 0.12, h * 0.5);
+      sP.absarc(w * 0.12, h * 0.18, h * 0.32, Math.PI * 0.5, -Math.PI * 0.5, true);
+      sP.lineTo(-w * 0.45 + t, -h * 0.14);
+      sP.lineTo(-w * 0.45 + t, -h * 0.5);
+      sP.closePath();
+      const hP = new THREE.Path();
+      hP.moveTo(-w * 0.45 + t, h * 0.5 - t);
+      hP.lineTo(w * 0.10, h * 0.5 - t);
+      hP.absarc(w * 0.10, h * 0.18, h * 0.32 - t, Math.PI * 0.5, -Math.PI * 0.5, true);
+      hP.lineTo(-w * 0.45 + t, -h * 0.14 + t);
+      hP.closePath();
+      sP.holes.push(hP);
+
+      // Letter U
+      const sU = new THREE.Shape();
+      sU.moveTo(-w * 0.46, h * 0.5);
+      sU.lineTo(-w * 0.46 + t, h * 0.5);
+      sU.lineTo(-w * 0.46 + t, -h * 0.10);
+      sU.absarc(0, -h * 0.10, w * 0.46 - t, Math.PI, Math.PI * 2, false);
+      sU.lineTo(w * 0.46 - t, h * 0.5);
+      sU.lineTo(w * 0.46, h * 0.5);
+      sU.lineTo(w * 0.46, -h * 0.10);
+      sU.absarc(0, -h * 0.10, w * 0.46, Math.PI * 2, Math.PI, true);
+      sU.closePath();
+
+      // Letter S (sleek geometric faceted S)
+      const sS = new THREE.Shape();
+      sS.moveTo(w * 0.42, h * 0.5);
+      sS.lineTo(-w * 0.38, h * 0.5);
+      sS.lineTo(-w * 0.44, h * 0.42);
+      sS.lineTo(-w * 0.44, h * 0.04);
+      sS.lineTo(-w * 0.36, -h * 0.05);
+      sS.lineTo(w * 0.28, -h * 0.05);
+      sS.lineTo(w * 0.28, -h * 0.5 + t);
+      sS.lineTo(-w * 0.44, -h * 0.5 + t);
+      sS.lineTo(-w * 0.44, -h * 0.5);
+      sS.lineTo(w * 0.38, -h * 0.5);
+      sS.lineTo(w * 0.45, -h * 0.42);
+      sS.lineTo(w * 0.45, 0.02);
+      sS.lineTo(w * 0.36, h * 0.10);
+      sS.lineTo(-w * 0.27, h * 0.10);
+      sS.lineTo(-w * 0.27, h * 0.5 - t);
+      sS.lineTo(w * 0.42, h * 0.5 - t);
+      sS.closePath();
+
+      const shapes = [sO, sP, sU, sS];
+      const totalW = spacing * 3;
+      shapes.forEach((sh, idx) => {
+        const g = new THREE.ExtrudeGeometry(sh, extrudeOpts);
+        const m = new THREE.Mesh(g, material);
+        m.position.x = -totalW * 0.5 + idx * spacing;
+        group.add(m);
+      });
+      return group;
+    }
+
+    // =========================================================================
+    // PROCEDURAL 141.6m OPUS SUPERYACHT BUILDER
+    // Coordinate convention:
+    //   +Z = Bow (+70.8m), -Z = Stern (-70.8m)
+    //   +Y = Up (waterline at y = 0.0, masthead at y = 36.5m)
+    //   -X = Starboard (faces hero camera), +X = Port
+    // =========================================================================
+    function buildProceduralYacht(hullHeightScale = 1.0, hullWidthScale = 1.0) {
+      const hs = THREE.MathUtils.clamp(hullHeightScale, 0.75, 3.00);
+      const ws = THREE.MathUtils.clamp(hullWidthScale, 0.70, 1.85);
+      const BASE_HALF_BEAM = 13.8; // Muscular 27.6m baseline beam
+      const wRatio = (BASE_HALF_BEAM / 11.25) * ws;
+      const mastLatScale = THREE.MathUtils.lerp(1.0, wRatio, 0.32);
+      const sheerDelta = 8.95 * (hs - 1.0);
+      const sternDelta = 2.85 * (hs - 1.0);
+
+      const root = new THREE.Group();
+      root.name = 'OPUS_141_6m_Superyacht';
+
+      // Tracked obsidian body materials
+      const hullMat = createObsidianScanMaterial({
+        baseColor: new THREE.Color(0x040406),
+        coatingScale: 1.0,
+        ribSpacingZ: 2.6,
+        ribSpacingX: 2.8,
+        stringerSpacingY: 2.2,
+        componentGroup: 'hull',
+      });
+      const deckMat = createObsidianScanMaterial({
+        baseColor: new THREE.Color(0x050508),
+        coatingScale: 0.72,
+        crownRimScale: 0.45,
+        ribSpacingZ: 2.6,
+        ribSpacingX: 2.4,
+        componentGroup: 'foredeck',
+      });
+      const superstructureMat = createObsidianScanMaterial({
+        baseColor: new THREE.Color(0x06070a),
+        coatingScale: 0.96,
+        ribSpacingZ: 2.6,
+        ribSpacingX: 2.6,
+        stringerSpacingY: 2.8,
+        componentGroup: 'superstructure',
+      });
+      const archMat = createObsidianScanMaterial({
+        baseColor: new THREE.Color(0x07080c),
+        coatingScale: CONFIG.COATING.archMastScale,
+        isArchMast: true,
+        ribSpacingZ: 2.2,
+        ribSpacingX: 2.0,
+        componentGroup: 'arches',
+      });
+      const mastMat = createObsidianScanMaterial({
+        baseColor: new THREE.Color(0x08090d),
+        coatingScale: CONFIG.COATING.archMastScale,
+        isArchMast: true,
+        ribSpacingZ: 1.6,
+        ribSpacingX: 1.6,
+        componentGroup: 'mast',
+      });
+      const radomeMat = createObsidianScanMaterial({
+        baseColor: new THREE.Color(0x08090d),
+        coatingScale: CONFIG.COATING.archMastScale,
+        isArchMast: true,
+        crownRimScale: 1.15,
+        ribSpacingZ: 1.2,
+        ribSpacingX: 1.2,
+        componentGroup: 'mast',
+      });
+
+      // Untracked architectural glazing, anodized frames, and watertight doors
+      // (trackCoating: false ensures body coating sliders never wash out glazing contrast)
+      const windowFrameMat = createObsidianScanMaterial({
+        baseColor: new THREE.Color(0x0c0d13),
+        fresnelIntensity: 0.62,
+        fresnelPower: 4.0,
+        specIntensity: 0.18,
+        topDiffuse: 0.025,
+        trackCoating: false,
+        componentGroup: 'windows',
+      });
+      const glassMat = createObsidianScanMaterial({
+        baseColor: new THREE.Color(0x010205),
+        fresnelIntensity: 0.34,
+        fresnelPower: 3.6,
+        specIntensity: 0.24,
+        topDiffuse: 0.012,
+        trackCoating: false,
+      });
+      const doorMat = createObsidianScanMaterial({
+        baseColor: new THREE.Color(0x07080c),
+        fresnelIntensity: 0.56,
+        fresnelPower: 4.4,
+        specIntensity: 0.14,
+        topDiffuse: 0.022,
+        trackCoating: false,
+        componentGroup: 'doors',
+      });
+      const darkCavityMat = createObsidianScanMaterial({
+        baseColor: new THREE.Color(0x010102),
+        fresnelIntensity: 0.10,
+        fresnelPower: 5.5,
+        specIntensity: 0.02,
+        topDiffuse: 0.004,
+        trackCoating: false,
+      });
+      const logoMat = createObsidianScanMaterial({
+        baseColor: new THREE.Color(0x141720),
+        fresnelIntensity: 0.85,
+        fresnelPower: 3.4,
+        specIntensity: 0.32,
+        topDiffuse: 0.045,
+        trackCoating: false,
+        componentGroup: 'doors',
+      });
+
+      const internalMat = createInternalXrayMaterial();
+      const crispLineMat = createCrispLineMaterial(0.82, 0.96); // Strictly < 0.88 bloom threshold
+      const subtleRailMat = createObsidianScanMaterial({
+        baseColor: new THREE.Color(0x10121a),
+        fresnelIntensity: 0.72,
+        fresnelPower: 3.8,
+        specIntensity: 0.22,
+        topDiffuse: 0.025,
+        trackCoating: false,
+        componentGroup: 'doors',
+      });
+
+      const xrayWireGroup = new THREE.Group();
+      xrayWireGroup.name = 'XrayWireframeGroup';
+      root.add(xrayWireGroup);
+
+      const addXrayEdges = (geo, parent = xrayWireGroup, threshold = 24) => {
+        const edges = new THREE.EdgesGeometry(geo, threshold);
+        const lines = new THREE.LineSegments(edges, internalMat);
+        parent.add(lines);
+        return lines;
+      };
+
+      const radarSpinners = [];
+
+      // =====================================================================
+      // 1. SCULPTED CONCAVE-FLARED MEGAYACHT HULL & RAKED KNIFE-EDGE STEM
+      // =====================================================================
+      // Graceful forward-curving raked stem:
+      //   y = -2.2m (keel forefoot): z = +62.5m
+      //   y =  0.0m (waterline cutwater): z = +63.5m
+      //   y = 11.15*hs (upper prow bullnose brow): z = +70.8m
+      const bowSheerY = 11.15 * hs;
+      const stemZAtY = (y) => {
+        if (y <= 0.0) {
+          const uSub = THREE.MathUtils.clamp(-y / 2.2, 0.0, 1.0);
+          return 63.5 - 1.05 * Math.pow(uSub, 1.35);
+        }
+        const yn = THREE.MathUtils.clamp(y / bowSheerY, 0.0, 1.0);
+        // Steep fine entry at waterline sweeping boldly forward into overhanging prow brow
+        return 63.5 + 7.3 * (0.44 * yn + 0.56 * yn * yn);
+      };
+
+      const BOW_BLEND_Z = 18.0; // Aft boundary where bow flare blends seamlessly into midships
+
+      function getHullProfileAtZ(z) {
+        // Sheerline half-beam distribution (muscular 27.6m baseline beam => halfBeam = 13.8m * ws)
+        // Broad sweeping bow shoulders tapering smoothly into tightly rounded bullnose tip
+        let halfBeam = BASE_HALF_BEAM * ws;
+        if (z > BOW_BLEND_Z) {
+          const u = THREE.MathUtils.clamp((70.8 - z) / (70.8 - BOW_BLEND_Z), 0, 1);
+          const bullnoseR = 0.48 * Math.sqrt(ws);
+          const bullnoseRound = Math.sqrt(Math.min(1.0, (70.8 - z) / bullnoseR));
+          const shoulderW = BASE_HALF_BEAM * ws * Math.pow(u, 0.50);
+          halfBeam = z > 70.30 ? Math.min(shoulderW, bullnoseR * bullnoseRound) : shoulderW;
+        } else if (z < -26.0) {
+          const u = THREE.MathUtils.clamp((z - (-70.8)) / (-26.0 - (-70.8)), 0, 1);
+          const sternRound = THREE.MathUtils.smoothstep(u, 0.0, 0.16);
+          halfBeam = BASE_HALF_BEAM * ws * (0.68 + 0.32 * Math.pow(u, 0.54)) * (0.28 + 0.72 * sternRound);
+        }
+
+        // Dramatic OPUS sheerline scaled cleanly above y = 0 by hullHeightScale (hs)
+        let ySheer;
+        if (z >= 24.0) {
+          const t = THREE.MathUtils.clamp((z - 24.0) / (70.8 - 24.0), 0, 1);
+          ySheer = (8.95 + 2.20 * Math.pow(t, 1.35)) * hs;
+        } else if (z >= -20.0) {
+          const t = THREE.MathUtils.clamp((z - (-20.0)) / (24.0 - (-20.0)), 0, 1);
+          ySheer = THREE.MathUtils.lerp(8.80, 8.95, t) * hs;
+        } else if (z >= -52.0) {
+          const t = THREE.MathUtils.smoothstep(z, -52.0, -20.0);
+          ySheer = THREE.MathUtils.lerp(5.65, 8.80, t) * hs;
+        } else if (z >= -63.0) {
+          const t = THREE.MathUtils.smoothstep(z, -63.0, -52.0);
+          ySheer = THREE.MathUtils.lerp(4.25, 5.65, t) * hs;
+        } else {
+          const t = THREE.MathUtils.smoothstep(z, -70.8, -63.0);
+          ySheer = THREE.MathUtils.lerp(2.85, 4.25, t) * hs;
+        }
+
+        // Architectural topside chine crease scaled proportionally along the hull flank
+        let yChine = 4.35 * hs;
+        if (z > 14.0) {
+          const t = THREE.MathUtils.clamp((z - 14.0) / (70.8 - 14.0), 0, 1);
+          yChine = (4.35 + 3.45 * Math.pow(t, 1.35)) * hs;
+        } else if (z < -26.0) {
+          const t = THREE.MathUtils.smoothstep(z, -70.8, -26.0);
+          yChine = THREE.MathUtils.lerp(1.90, 4.35, t) * hs;
+        }
+
+        // Submerged keel skirt extending smoothly below y = 0.0 (zero waterline air gap)
+        const yKeel = z < -58.0
+          ? THREE.MathUtils.lerp(-1.45, -2.20, THREE.MathUtils.smoothstep(z, -70.8, -58.0))
+          : -2.20;
+
+        const bowFlare = z > BOW_BLEND_Z ? THREE.MathUtils.smoothstep(z, BOW_BLEND_Z, 64.0) : 0.0;
+
+        return { halfBeam, ySheer, yChine, yKeel, bowFlare };
+      }
+
+      // Unified analytical hull half-width at any world (z, y) for both lofting & surface projection.
+      // Forward of z = +18m, tapers cleanly to a razor-sharp knife-edge along stemZAtY(y) near the
+      // waterline, sweeping outward with deep concave parabolic megayacht flare toward ySheer.
+      function evalHullHalfWidthAtZY(z, y) {
+        const { halfBeam, ySheer, yChine, yKeel } = getHullProfileAtZ(z);
+
+        // Midships & aft hull section (z <= BOW_BLEND_Z)
+        if (z <= BOW_BLEND_Z) {
+          const v = THREE.MathUtils.clamp((y - yKeel) / Math.max(0.5, ySheer - yKeel), 0.0, 1.0);
+          const vChine = THREE.MathUtils.clamp((yChine - yKeel) / Math.max(0.5, ySheer - yKeel), 0.18, 0.82);
+          if (v <= 0.16) {
+            return halfBeam * (0.20 + 0.66 * Math.sin((v / 0.16) * Math.PI * 0.5));
+          } else if (v <= vChine) {
+            const u = (v - 0.16) / Math.max(0.05, vChine - 0.16);
+            return THREE.MathUtils.lerp(halfBeam * 0.86, halfBeam * 0.955, Math.pow(u, 0.85));
+          }
+          const u = (v - vChine) / Math.max(0.05, 1.0 - vChine);
+          return THREE.MathUtils.lerp(halfBeam * 0.955, halfBeam, Math.pow(u, 0.82));
+        }
+
+        // Concave flared luxury megayacht bow (z > BOW_BLEND_Z)
+        const zStem = stemZAtY(y);
+        const distAftOfStem = zStem - z;
+        if (distAftOfStem <= 0.0) return 0.0;
+
+        const spanZ = Math.max(1.0, zStem - BOW_BLEND_Z);
+        const uLong = THREE.MathUtils.clamp(distAftOfStem / spanZ, 0.0, 1.0);
+
+        // Smooth vertical coordinate above waterline (0 at waterline, 1 at sheer brow)
+        const vAboveWL = THREE.MathUtils.clamp(y / Math.max(0.5, ySheer), 0.0, 1.0);
+
+        // Sleek knife-edge narrow waterline entry vs. wide sculptural flared upper bow shoulders
+        const wWaterline = 12.6 * ws * Math.pow(uLong, 1.20);
+        const wSheerFull = BASE_HALF_BEAM * ws * Math.pow(uLong, 0.50);
+
+        // Deep concave parabolic flare: stays razor-narrow through y = 0..3m, sweeps boldly outward to sheer
+        const concaveT = Math.pow(vAboveWL, 1.88);
+        // Subtle sculptural knuckle tuck right below the upper brow sheer cap
+        const browRoll = 1.0 + 0.055 * Math.sin(vAboveWL * Math.PI) * (1.0 - uLong * 0.75);
+        let w = THREE.MathUtils.lerp(wWaterline, wSheerFull, concaveT) * browRoll;
+
+        // Smoothly taper submerged forefoot keel below y = 0 toward sharp cutwater
+        if (y < 0.0) {
+          const uSub = THREE.MathUtils.clamp(-y / 2.2, 0.0, 1.0);
+          w *= THREE.MathUtils.lerp(1.0, 0.20, Math.pow(uSub, 0.85));
+        }
+
+        // Tightly rounded sculptural bullnose prow tip (radius ~0.45m) right at the very front brow
+        const tipDist = 70.8 - z;
+        if (tipDist < 0.95 && vAboveWL > 0.72) {
+          const bullnoseCap = 0.45 * Math.sqrt(THREE.MathUtils.clamp(tipDist / 0.45, 0.0, 1.0));
+          const tipBlend = THREE.MathUtils.smoothstep(vAboveWL, 0.72, 0.96);
+          w = THREE.MathUtils.lerp(w, Math.min(w, bullnoseCap), tipBlend * (1.0 - THREE.MathUtils.smoothstep(tipDist, 0.35, 0.95)));
+        }
+
+        return Math.max(0.0, w);
+      }
+
+      // Build one closed hull ring along a bow station (uBow in [0..1] from raked stem back to z = BOW_BLEND_Z)
+      // OR a constant-Z midships/aft station (when uBow === null).
+      function buildHullRing(zNom, uBow = null, widthScale = 1.0) {
+        const sidePts = [];
+        const sideSteps = 22;
+
+        // Determine sheer height at this station's deck edge
+        const zDeckEdge = uBow !== null
+          ? THREE.MathUtils.lerp(70.8, BOW_BLEND_Z, uBow)
+          : zNom;
+        const { ySheer: stationSheer, yKeel } = getHullProfileAtZ(zDeckEdge);
+
+        for (let i = 0; i <= sideSteps; i++) {
+          const v = i / sideSteps;
+          // Concentrate vertical resolution slightly near waterline & upper concave flare
+          const y = THREE.MathUtils.lerp(yKeel, stationSheer, v);
+
+          // For bow stations, z curves smoothly with the raked stem so grid lines flow naturally along the flare
+          const zPt = uBow !== null
+            ? THREE.MathUtils.lerp(stemZAtY(y), BOW_BLEND_Z, uBow)
+            : zNom;
+
+          let w = uBow === 0.0
+            ? 0.0
+            : evalHullHalfWidthAtZY(zPt, y) * widthScale;
+
+          // At the very tight bullnose prow edge (uBow small & near top), smoothly round the prow nose
+          if (uBow !== null && uBow > 0.0 && uBow < 0.025 && i === sideSteps) {
+            w = Math.min(w, 0.45 * Math.sqrt(THREE.MathUtils.clamp((70.8 - zPt) / 0.45, 0.0, 1.0)) * widthScale);
+          }
+
+          sidePts.push(new THREE.Vector3(w, y, zPt));
+        }
+
+        const deckEdge = sidePts[sidePts.length - 1];
+        const deckMidX = deckEdge.x * 0.52;
+        const deckCamber = Math.min(0.32, deckEdge.x * 0.026);
+        const zCenter = deckEdge.z;
+
+        const ring = [];
+        ring.push(new THREE.Vector3(0, sidePts[0].y, sidePts[0].z));
+        for (let i = 1; i < sidePts.length; i++) {
+          ring.push(sidePts[i].clone());
+        }
+        ring.push(new THREE.Vector3(deckMidX, deckEdge.y + deckCamber * 0.72, zCenter));
+        ring.push(new THREE.Vector3(0, deckEdge.y + deckCamber, zCenter));
+        ring.push(new THREE.Vector3(-deckMidX, deckEdge.y + deckCamber * 0.72, zCenter));
+        for (let i = sidePts.length - 1; i >= 1; i--) {
+          const p = sidePts[i];
+          ring.push(new THREE.Vector3(-p.x, p.y, p.z));
+        }
+        return ring;
+      }
+
+      // Build ordered longitudinal hull stations from curved knife-edge stem (+70.8) to closed stern (-70.8)
+      const hullRings = [];
+
+      // 1. Dense curved-stem bow stations (uBow = 0.0 -> 1.0, z = +70.8..+63.5 back to +18.0)
+      //    uBow = 0.0 sits strictly on the knife-edge centerline cutwater (x = 0, watertight closed stem!)
+      const bowUValues = [
+        0.000, 0.004, 0.010, 0.020, 0.036, 0.058, 0.088, 0.125,
+        0.170, 0.222, 0.280, 0.345, 0.415, 0.490, 0.570, 0.655,
+        0.742, 0.830, 0.916, 1.000,
+      ];
+      for (const uBow of bowUValues) {
+        hullRings.push(buildHullRing(BOW_BLEND_Z, uBow, 1.0));
+      }
+
+      // 2. Midships & sweeping aft quarters (z = +18.0 down to -68.5)
+      const midAftSteps = 44;
+      for (let i = 1; i <= midAftSteps; i++) {
+        const t = i / midAftSteps;
+        const zNom = THREE.MathUtils.lerp(BOW_BLEND_Z, -68.5, t);
+        hullRings.push(buildHullRing(zNom, null, 1.0));
+      }
+
+      // 3. Curved stern transom lip & watertight closed stern bulkhead pole (z = -70.8)
+      const sternLipRing = buildHullRing(-70.4, null, 0.72);
+      hullRings.push(sternLipRing);
+      const sternPole = new THREE.Vector3(0, 0.95, -70.8);
+      hullRings.push(Array.from({ length: sternLipRing.length }, () => sternPole.clone()));
+
+      const { solidGeo: hullGeo, wireGeo: hullWireGeo } = buildLoftAndWire(hullRings, {
+        ringStep: 2,
+        stringerStep: 3,
+        flipWinding: false,
+      });
+      const hullMesh = new THREE.Mesh(hullGeo, hullMat);
+      hullMesh.name = 'Hull_Main';
+      root.add(hullMesh);
+      xrayWireGroup.add(new THREE.LineSegments(hullWireGeo, internalMat));
+
+      // Project any (side, z, y) flush onto the exact concave-flared outer hull skin with true outward normal
+      function projectHullPoint(side, z, y, offset = 0.0) {
+        const evalSurfaceX = (zVal, yVal) => side * evalHullHalfWidthAtZY(zVal, yVal);
+
+        const x0 = evalSurfaceX(z, y);
+        const xZ = evalSurfaceX(z + 0.20, y);
+        const xY = evalSurfaceX(z, y + 0.20);
+        const tZ = new THREE.Vector3(xZ - x0, 0, 0.20).normalize();
+        const tY = new THREE.Vector3(xY - x0, 0.20, 0).normalize();
+        const n = new THREE.Vector3().crossVectors(tY, tZ).normalize();
+        if (n.x * side < 0) n.negate();
+
+        const xAxis = new THREE.Vector3().crossVectors(tY, n).normalize();
+        const yAxis = new THREE.Vector3().crossVectors(n, xAxis).normalize();
+        const pos = new THREE.Vector3(x0, y, z).addScaledVector(n, offset);
+        const basis = new THREE.Matrix4().makeBasis(xAxis, yAxis, n);
+        basis.setPosition(pos);
+        return { pos, normal: n, basis };
+      }
+
+      // Sculpted Stepped Open Stern / Beach-Club Transom & Twin Aft Stairways
+      function buildSternBeachClub() {
+        const sternGroup = new THREE.Group();
+        sternGroup.name = 'Stern_BeachClub';
+        sternGroup.position.y = sternDelta;
+
+        // Main curved beach-club platform deck at z = -61.5..-70.5
+        const platPts = [];
+        for (let i = 0; i <= 24; i++) {
+          const a = -Math.PI * 0.5 + (i / 24) * Math.PI;
+          const x = Math.sin(a) * 6.8 * wRatio;
+          const z = -65.2 - Math.cos(a) * 5.2;
+          platPts.push(new THREE.Vector2(x, z));
+        }
+        const platShape = new THREE.Shape();
+        platShape.moveTo(-7.2 * wRatio, -60.5);
+        for (const pt of platPts) platShape.lineTo(pt.x, pt.y);
+        platShape.lineTo(7.2 * wRatio, -60.5);
+        platShape.closePath();
+
+        const platGeo = new THREE.ExtrudeGeometry(platShape, {
+          depth: 0.48,
+          bevelEnabled: true,
+          bevelThickness: 0.08,
+          bevelSize: 0.08,
+          bevelSegments: 2,
+        });
+        platGeo.rotateX(Math.PI / 2);
+        const platMesh = new THREE.Mesh(platGeo, deckMat);
+        platMesh.position.y = 3.18;
+        sternGroup.add(platMesh);
+
+        // Recessed beach-club stern bulkhead & panoramic aft transom glazing
+        const bulkhead = new THREE.Mesh(new THREE.BoxGeometry(10.8 * wRatio, 2.75, 1.4), superstructureMat);
+        bulkhead.position.set(0, 4.45, -60.2);
+        sternGroup.add(bulkhead);
+
+        const transomGlass = new THREE.Mesh(new THREE.BoxGeometry(6.8 * wRatio, 1.95, 0.25), glassMat);
+        transomGlass.position.set(0, 4.30, -60.92);
+        sternGroup.add(transomGlass);
+
+        const transomFrame = new THREE.Mesh(new THREE.BoxGeometry(7.1 * wRatio, 2.15, 0.16), windowFrameMat);
+        transomFrame.position.set(0, 4.30, -60.86);
+        sternGroup.add(transomFrame);
+
+        // Twin symmetrical stepped stern stairways descending from aft main deck to beach club
+        for (const side of [-1, 1]) {
+          for (let st = 0; st < 7; st++) {
+            const frac = st / 6;
+            const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(1.75 * Math.min(1.35, wRatio), 0.26, 0.72), deckMat);
+            stepMesh.position.set(
+              side * THREE.MathUtils.lerp(5.8, 4.9, frac) * wRatio,
+              THREE.MathUtils.lerp(5.48, 3.28, frac),
+              THREE.MathUtils.lerp(-58.2, -63.4, frac)
+            );
+            sternGroup.add(stepMesh);
+          }
+          // Sweeping outboard stair coaming wall
+          const coamShape = new THREE.Shape();
+          coamShape.moveTo(0, 0);
+          coamShape.lineTo(6.5, 0);
+          coamShape.lineTo(6.5, 0.95);
+          coamShape.lineTo(0.8, 3.05);
+          coamShape.lineTo(0, 3.05);
+          coamShape.closePath();
+          const coamGeo = new THREE.ExtrudeGeometry(coamShape, { depth: 0.42, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 });
+          coamGeo.rotateY(Math.PI / 2);
+          const coamMesh = new THREE.Mesh(coamGeo, hullMat);
+          coamMesh.position.set(side * 6.85 * wRatio - (side > 0 ? 0.42 : 0), 2.85, -57.8);
+          sternGroup.add(coamMesh);
+        }
+
+        root.add(sternGroup);
+      }
+      buildSternBeachClub();
+
+      // Signature Megayacht Bow Hardware, Anchor Recesses, Chafing Ribs, Mooring Slots & Hull Details
+      function buildBowAndHullDetails() {
+        const detailGroup = new THREE.Group();
+        detailGroup.name = 'Hull_Details';
+
+        // 1. Centerline Bullnose Panama Mooring Fairlead & Forefoot Stem Cutwater Guard
+        const fairleadY = bowSheerY - 0.92 * hs;
+        const fairleadZ = stemZAtY(fairleadY);
+        const stemSlopeAtBrow = (stemZAtY(fairleadY + 0.4) - stemZAtY(fairleadY - 0.4)) / 0.8;
+        const fairleadRake = Math.atan(stemSlopeAtBrow);
+
+        const fairleadGrp = new THREE.Group();
+        fairleadGrp.position.set(0, fairleadY, fairleadZ - 0.04);
+        fairleadGrp.rotation.x = fairleadRake;
+
+        const chockOuter = new THREE.Shape();
+        chockOuter.absellipse(0, 0, 0.44, 0.24, 0, Math.PI * 2, false, 0);
+        const chockHole = new THREE.Path();
+        chockHole.absellipse(0, 0, 0.29, 0.13, 0, Math.PI * 2, true, 0);
+        chockOuter.holes.push(chockHole);
+        const chockGeo = new THREE.ExtrudeGeometry(chockOuter, {
+          depth: 0.14,
+          bevelEnabled: true,
+          bevelThickness: 0.035,
+          bevelSize: 0.035,
+          bevelSegments: 2,
+          curveSegments: 18,
+        });
+        chockGeo.translate(0, 0, -0.07);
+        fairleadGrp.add(new THREE.Mesh(chockGeo, windowFrameMat));
+
+        const chockWellGeo = new THREE.CircleGeometry(1.0, 18);
+        chockWellGeo.scale(0.30, 0.14, 1.0);
+        const chockWell = new THREE.Mesh(chockWellGeo, darkCavityMat);
+        chockWell.position.z = 0.015;
+        fairleadGrp.add(chockWell);
+        detailGroup.add(fairleadGrp);
+
+        // Sculpted curved metallic cutwater stem guard hugging the lower-mid knife-edge stem
+        const stemGuardPts = [];
+        for (let i = 0; i <= 18; i++) {
+          const y = THREE.MathUtils.lerp(-0.4, 4.2 * hs, i / 18);
+          stemGuardPts.push(new THREE.Vector3(0, y, stemZAtY(y) + 0.04));
+        }
+        detailGroup.add(new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(stemGuardPts), 28, 0.085, 8, false),
+          logoMat
+        ));
+
+        // 2. Raised 3D "OPUS" Lettering Blocks on Starboard & Port Mid-Forward Bulwarks
+        for (const side of [-1, 1]) {
+          const { basis } = projectHullPoint(side, 32.0, 7.60 * hs, 0.04);
+          const sideOpus = buildOpusWordmark(0.88, 0.08, logoMat);
+          const holder = new THREE.Group();
+          holder.applyMatrix4(basis);
+          holder.add(sideOpus);
+          detailGroup.add(holder);
+        }
+
+        // 3. Diagonal V-Angled Recessed Anchor Pockets + 5 Curved Chafing Guard Ribs (Port & Starboard)
+        for (const side of [-1, 1]) {
+          // Anchor pocket positioned on lower-mid concave bow flank, angled parallel to raked stem
+          const anchorY = 4.25 * hs;
+          const anchorZ = stemZAtY(anchorY) - 6.8;
+          const localRake = Math.atan((stemZAtY(anchorY + 1.0) - stemZAtY(anchorY - 1.0)) / 2.0);
+          const { basis } = projectHullPoint(side, anchorZ, anchorY, 0.035);
+
+          const pocketGrp = new THREE.Group();
+          pocketGrp.applyMatrix4(basis);
+          // Tilt pocket frame parallel to forward-raked stem curve
+          pocketGrp.rotation.z = side * localRake * 0.72;
+
+          // Sleek diagonal chamfered trapezoidal-rectangular anchor hawse bezel
+          const pW = 1.18, pH = 1.48;
+          const pOuter = new THREE.Shape();
+          pOuter.moveTo(-pW * 0.92,  pH * 0.95);
+          pOuter.lineTo( pW * 0.92,  pH * 0.95);
+          pOuter.lineTo( pW * 0.76, -pH * 0.95);
+          pOuter.lineTo(-pW * 0.76, -pH * 0.95);
+          pOuter.closePath();
+
+          const pHole = new THREE.Path();
+          pHole.moveTo(-pW * 0.72,  pH * 0.76);
+          pHole.lineTo( pW * 0.72,  pH * 0.76);
+          pHole.lineTo( pW * 0.58, -pH * 0.76);
+          pHole.lineTo(-pW * 0.58, -pH * 0.76);
+          pHole.closePath();
+          pOuter.holes.push(pHole);
+
+          const pBezelGeo = new THREE.ExtrudeGeometry(pOuter, {
+            depth: 0.16,
+            bevelEnabled: true,
+            bevelThickness: 0.045,
+            bevelSize: 0.045,
+            bevelSegments: 2,
+          });
+          pBezelGeo.translate(0, 0, -0.07);
+          pocketGrp.add(new THREE.Mesh(pBezelGeo, windowFrameMat));
+
+          // Deep dark recessed anchor cavity backing
+          const cavShape = new THREE.Shape();
+          cavShape.moveTo(-pW * 0.74,  pH * 0.78);
+          cavShape.lineTo( pW * 0.74,  pH * 0.78);
+          cavShape.lineTo( pW * 0.60, -pH * 0.78);
+          cavShape.lineTo(-pW * 0.60, -pH * 0.78);
+          cavShape.closePath();
+          const cavMesh = new THREE.Mesh(new THREE.ShapeGeometry(cavShape), darkCavityMat);
+          cavMesh.position.z = 0.015;
+          pocketGrp.add(cavMesh);
+
+          // Sculpted 3D stainless-dark anchor crown plate + twin flukes tucked inside cavity
+          const crown = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.42, 0.18), logoMat);
+          crown.position.set(0, 0.34, 0.06);
+          pocketGrp.add(crown);
+          const shank = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.38, 0.16), logoMat);
+          shank.position.set(0, -0.18, 0.07);
+          pocketGrp.add(shank);
+          for (const fx of [-0.38, 0.38]) {
+            const fluke = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.88, 4), logoMat);
+            fluke.position.set(fx, -0.35, 0.10);
+            fluke.rotation.z = Math.PI + fx * 0.45;
+            pocketGrp.add(fluke);
+          }
+          detailGroup.add(pocketGrp);
+
+          // Curved recessed bolster rubbing plate + 5 parallel curved metallic chafing guard ribs
+          // hugging the concave hull flare from beneath the anchor pocket down to the waterline
+          const ribCount = 5;
+          const yRibTop = anchorY - 1.05 * hs;
+          const yRibBot = -0.35;
+          const plateStepsY = 12;
+          const platePos = [];
+          const plateIdx = [];
+          for (let iy = 0; iy <= plateStepsY; iy++) {
+            const ty = iy / plateStepsY;
+            const yR = THREE.MathUtils.lerp(yRibTop, yRibBot, ty);
+            // Sweep smoothly forward/downward parallel to the curved stem
+            const zCenter = stemZAtY(yR) - THREE.MathUtils.lerp(7.1, 8.2, Math.pow(ty, 1.15));
+            const halfSpanZ = THREE.MathUtils.lerp(1.12, 1.32, ty);
+            for (let iz = 0; iz <= 4; iz++) {
+              const tz = (iz / 4) * 2 - 1;
+              const p = projectHullPoint(side, zCenter + tz * halfSpanZ, yR, 0.026).pos;
+              platePos.push(p.x, p.y, p.z);
+            }
+          }
+          for (let iy = 0; iy < plateStepsY; iy++) {
+            for (let iz = 0; iz < 4; iz++) {
+              const a = iy * 5 + iz, b = a + 1, c = (iy + 1) * 5 + iz, d = c + 1;
+              if (side > 0) plateIdx.push(a, b, c, b, d, c);
+              else plateIdx.push(a, c, b, b, c, d);
+            }
+          }
+          const plateGeo = new THREE.BufferGeometry();
+          plateGeo.setAttribute('position', new THREE.Float32BufferAttribute(platePos, 3));
+          plateGeo.setIndex(plateIdx);
+          plateGeo.computeVertexNormals();
+          detailGroup.add(new THREE.Mesh(plateGeo, darkCavityMat));
+
+          // 5 parallel raised curved chafing guard strakes hugging the concave bow flare
+          for (let rIdx = 0; rIdx < ribCount; rIdx++) {
+            const frac = (rIdx / (ribCount - 1)) * 2 - 1; // -1..+1 across bolster width
+            const ribPts = [];
+            for (let iy = 0; iy <= 14; iy++) {
+              const ty = iy / 14;
+              const yR = THREE.MathUtils.lerp(yRibTop, yRibBot, ty);
+              const zCenter = stemZAtY(yR) - THREE.MathUtils.lerp(7.1, 8.2, Math.pow(ty, 1.15));
+              const halfSpanZ = THREE.MathUtils.lerp(0.95, 1.12, ty);
+              const pt = projectHullPoint(side, zCenter + frac * halfSpanZ, yR, 0.068).pos;
+              ribPts.push(pt);
+            }
+            const ribCurve = new THREE.CatmullRomCurve3(ribPts);
+            detailGroup.add(new THREE.Mesh(new THREE.TubeGeometry(ribCurve, 22, 0.058, 7, false), logoMat));
+          }
+        }
+
+        // 4. Curved Row of 5 Recessed Upper Bow Mooring Slots / Hawsepipes (Port & Starboard)
+        const slotOuter = new THREE.Shape();
+        slotOuter.absellipse(0, 0, 0.42, 0.23, 0, Math.PI * 2, false, 0);
+        const slotHole = new THREE.Path();
+        slotHole.absellipse(0, 0, 0.28, 0.13, 0, Math.PI * 2, true, 0);
+        slotOuter.holes.push(slotHole);
+        const slotBezelGeo = new THREE.ExtrudeGeometry(slotOuter, {
+          depth: 0.09,
+          bevelEnabled: true,
+          bevelThickness: 0.025,
+          bevelSize: 0.025,
+          bevelSegments: 2,
+          curveSegments: 14,
+        });
+        slotBezelGeo.translate(0, 0, -0.04);
+
+        const slotWellGeo = new THREE.CircleGeometry(1.0, 14);
+        slotWellGeo.scale(0.29, 0.14, 1.0);
+
+        const mooringSlotZs = [64.8, 62.2, 59.5, 56.8, 54.0];
+        const slotMatrices = [];
+        for (const side of [-1, 1]) {
+          for (const zS of mooringSlotZs) {
+            const yS = getHullProfileAtZ(zS).ySheer - 1.55 * hs;
+            slotMatrices.push(projectHullPoint(side, zS, yS, 0.024).basis);
+          }
+        }
+        const slotBezelInst = new THREE.InstancedMesh(slotBezelGeo, windowFrameMat, slotMatrices.length);
+        const slotWellInst = new THREE.InstancedMesh(slotWellGeo, darkCavityMat, slotMatrices.length);
+        slotMatrices.forEach((m, idx) => {
+          slotBezelInst.setMatrixAt(idx, m);
+          slotWellInst.setMatrixAt(idx, m);
+        });
+        detailGroup.add(slotBezelInst, slotWellInst);
+
+        // 5. Grouped Rows of Recessed 3D Oval/Circular Hull Portholes (InstancedMesh)
+        const portOuter = new THREE.Shape();
+        portOuter.absellipse(0, 0, 0.44, 0.30, 0, Math.PI * 2, false, 0);
+        const portHole = new THREE.Path();
+        portHole.absellipse(0, 0, 0.32, 0.20, 0, Math.PI * 2, true, 0);
+        portOuter.holes.push(portHole);
+        const portBezelGeo = new THREE.ExtrudeGeometry(portOuter, {
+          depth: 0.09,
+          bevelEnabled: true,
+          bevelThickness: 0.025,
+          bevelSize: 0.025,
+          bevelSegments: 2,
+          curveSegments: 14,
+        });
+        portBezelGeo.translate(0, 0, -0.03);
+
+        const portGlassShape = new THREE.Shape();
+        portGlassShape.absellipse(0, 0, 0.34, 0.22, 0, Math.PI * 2, false, 0);
+        const portGlassGeo = new THREE.ExtrudeGeometry(portGlassShape, { depth: 0.03, bevelEnabled: false, curveSegments: 14 });
+
+        const portholeMatrices = [];
+        // Grouped clusters along lower & upper hull flanks
+        const lowerClusters = [
+          [48.5, 46.2, 43.9, 41.6],
+          [22.0, 19.6, 17.2, 14.8, 12.4],
+          [4.0, 1.4, -1.2, -3.8, -6.4, -9.0],
+          [-16.5, -19.2, -21.9, -24.6],
+          [-34.0, -36.8, -39.6],
+        ];
+        const midClusters = [
+          [20.8, 18.0, 15.2, 12.4],
+          [2.8, 0.0, -2.8, -5.6, -8.4],
+          [-17.8, -20.6, -23.4],
+        ];
+        for (const side of [-1, 1]) {
+          for (const cluster of lowerClusters) {
+            for (const zP of cluster) {
+              const yP = (zP > 30 ? 5.55 : (zP < -30 ? 3.80 : 4.15)) * hs;
+              portholeMatrices.push(projectHullPoint(side, zP, yP, 0.02).basis);
+            }
+          }
+          for (const cluster of midClusters) {
+            for (const zP of cluster) {
+              const m = projectHullPoint(side, zP, 6.20 * hs, 0.02).basis;
+              m.multiply(new THREE.Matrix4().makeScale(1.38, 1.25, 1.0));
+              portholeMatrices.push(m);
+            }
+          }
+        }
+        const portBezelInst = new THREE.InstancedMesh(portBezelGeo, windowFrameMat, portholeMatrices.length);
+        const portGlassInst = new THREE.InstancedMesh(portGlassGeo, glassMat, portholeMatrices.length);
+        portholeMatrices.forEach((mat4, idx) => {
+          portBezelInst.setMatrixAt(idx, mat4);
+          portGlassInst.setMatrixAt(idx, mat4);
+        });
+        detailGroup.add(portBezelInst, portGlassInst);
+
+        // 5. Three Vertical Aft Ventilation Louvers on Each Stern Quarter (z = -54 to -58)
+        const louverZs = [-54.2, -56.0, -57.8];
+        for (const side of [-1, 1]) {
+          for (const zL of louverZs) {
+            const { basis } = projectHullPoint(side, zL, 3.90 * hs, 0.02);
+            const louverGrp = new THREE.Group();
+            louverGrp.applyMatrix4(basis);
+
+            const frame = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.85, 0.11), windowFrameMat);
+            louverGrp.add(frame);
+            const well = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.68, 0.12), darkCavityMat);
+            well.position.z = 0.01;
+            louverGrp.add(well);
+
+            // Angled horizontal ventilation louver slats
+            for (let s = 0; s < 6; s++) {
+              const slat = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.07, 0.14), doorMat);
+              slat.position.set(0, -0.68 + s * 0.27, 0.04);
+              slat.rotation.x = 0.42;
+              louverGrp.add(slat);
+            }
+            detailGroup.add(louverGrp);
+          }
+
+          // Recessed Shell / Tender Bay Doors along Mid-Aft Hull Side
+          for (const zDoor of [-29.5, -45.5]) {
+            const { basis } = projectHullPoint(side, zDoor, 4.25 * hs, 0.025);
+            const dGrp = new THREE.Group();
+            dGrp.applyMatrix4(basis);
+            const dFrame = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.1, 0.10), windowFrameMat);
+            const dLeaf = new THREE.Mesh(new THREE.BoxGeometry(3.52, 1.84, 0.12), doorMat);
+            dLeaf.position.z = 0.015;
+            dGrp.add(dFrame, dLeaf);
+            detailGroup.add(dGrp);
+          }
+        }
+
+        // 6. Continuous Watertight Bulwark Gunwale Cap Rail hugging the flared bow shoulders & rounded bullnose
+        const capPts = [];
+        for (let i = 0; i <= 54; i++) {
+          const z = THREE.MathUtils.lerp(-64.0, 70.35, i / 54);
+          const { ySheer } = getHullProfileAtZ(z);
+          const hw = evalHullHalfWidthAtZY(z, ySheer);
+          capPts.push(new THREE.Vector3(-(Math.max(0.08, hw - 0.10)), ySheer + 0.08, z));
+        }
+        capPts.push(new THREE.Vector3(0, bowSheerY + 0.08, 70.72)); // Rounded bullnose apex
+        for (let i = 54; i >= 0; i--) {
+          const z = THREE.MathUtils.lerp(-64.0, 70.35, i / 54);
+          const { ySheer } = getHullProfileAtZ(z);
+          const hw = evalHullHalfWidthAtZY(z, ySheer);
+          capPts.push(new THREE.Vector3(Math.max(0.08, hw - 0.10), ySheer + 0.08, z));
+        }
+        const capCurve = new THREE.CatmullRomCurve3(capPts, false, 'centripetal', 0.5);
+        const capGeo = new THREE.TubeGeometry(capCurve, 150, 0.14, 8, false);
+        detailGroup.add(new THREE.Mesh(capGeo, doorMat));
+
+        root.add(detailGroup);
+      }
+      buildBowAndHullDetails();
+
+      // =====================================================================
+      // 2. EXPANSIVE FOREDECK, HELIPAD & PERIMETER SAFETY STANCHIONS
+      // =====================================================================
+      function buildForedeckAndHelipad() {
+        const foreGroup = new THREE.Group();
+        foreGroup.name = 'Foredeck_And_Helipad';
+
+        const getForedeckY = (z, x = 0) => {
+          const { halfBeam, ySheer } = getHullProfileAtZ(z);
+          const camber = Math.min(0.30, halfBeam * 0.026) * Math.max(0, 1.0 - Math.pow(x / Math.max(1.0, halfBeam), 2));
+          return ySheer + camber + 0.02;
+        };
+
+        // Flush cambered foredeck surface mesh seated tightly up to the flared rounded bullnose prow
+        const fdStepsZ = 28;
+        const fdStepsX = 16;
+        const fdPositions = [];
+        const fdIndices = [];
+        for (let iz = 0; iz <= fdStepsZ; iz++) {
+          const z = THREE.MathUtils.lerp(70.58, 24.0, iz / fdStepsZ);
+          const { ySheer } = getHullProfileAtZ(z);
+          const usableHB = Math.max(0.06, evalHullHalfWidthAtZY(z, ySheer) - 0.24);
+          for (let ix = 0; ix <= fdStepsX; ix++) {
+            const u = (ix / fdStepsX) * 2 - 1;
+            const x = u * usableHB;
+            const y = getForedeckY(z, x);
+            fdPositions.push(x, y, z);
+          }
+        }
+        const stride = fdStepsX + 1;
+        for (let iz = 0; iz < fdStepsZ; iz++) {
+          for (let ix = 0; ix < fdStepsX; ix++) {
+            const a = iz * stride + ix;
+            const b = a + 1;
+            const c = (iz + 1) * stride + ix;
+            const d = c + 1;
+            fdIndices.push(a, b, c, b, d, c);
+          }
+        }
+        const fdGeo = new THREE.BufferGeometry();
+        fdGeo.setAttribute('position', new THREE.Float32BufferAttribute(fdPositions, 3));
+        fdGeo.setIndex(fdIndices);
+        fdGeo.computeVertexNormals();
+        foreGroup.add(new THREE.Mesh(fdGeo, deckMat));
+
+        // Forward Mooring Deck Equipment: windlass plinth & twin anchor capstans
+        const windlassPlinth = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.42, 4.4), hullMat);
+        windlassPlinth.position.set(0, getForedeckY(59.8, 0) + 0.16, 59.8);
+        foreGroup.add(windlassPlinth);
+        for (const sx of [-1.25, 1.25]) {
+          const capstan = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.44, 0.72, 16), doorMat);
+          capstan.position.set(sx, getForedeckY(58.4, sx) + 0.36, 58.4);
+          foreGroup.add(capstan);
+        }
+
+        // Helipad Markings (strictly non-blooming crispLineMat brightness = 0.82 < 0.88)
+        const heliZ = 44.5;
+        const heliR_Outer = 6.2;
+        const heliR_Inner = 4.35;
+
+        const addHelipadQuadStrip = (pts2D, width) => {
+          const pos = [];
+          const idx = [];
+          const n = pts2D.length;
+          for (let i = 0; i < n; i++) {
+            const pCur = pts2D[i];
+            const pPrev = pts2D[Math.max(0, i - 1)];
+            const pNext = pts2D[Math.min(n - 1, i + 1)];
+            const tx = pNext[0] - pPrev[0];
+            const tz = pNext[1] - pPrev[1];
+            const len = Math.hypot(tx, tz) || 1;
+            const nx = -tz / len * (width * 0.5);
+            const nz = tx / len * (width * 0.5);
+
+            const xL = pCur[0] - nx, zL = pCur[1] - nz;
+            const xR = pCur[0] + nx, zR = pCur[1] + nz;
+            pos.push(xL, getForedeckY(zL, xL) + 0.035, zL);
+            pos.push(xR, getForedeckY(zR, xR) + 0.035, zR);
+            if (i < n - 1) {
+              const base = i * 2;
+              idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+            }
+          }
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+          g.setIndex(idx);
+          g.computeVertexNormals();
+          foreGroup.add(new THREE.Mesh(g, crispLineMat));
+        };
+
+        // 1) Outer dashed safety circle (28 crisp luminous dashes)
+        const dashCount = 28;
+        for (let d = 0; d < dashCount; d++) {
+          const a0 = (d / dashCount) * Math.PI * 2;
+          const a1 = ((d + 0.56) / dashCount) * Math.PI * 2;
+          const segs = 4;
+          const pts = [];
+          for (let s = 0; s <= segs; s++) {
+            const a = THREE.MathUtils.lerp(a0, a1, s / segs);
+            pts.push([Math.cos(a) * heliR_Outer, heliZ + Math.sin(a) * heliR_Outer]);
+          }
+          addHelipadQuadStrip(pts, 0.22);
+        }
+
+        // 2) Solid inner aiming ring
+        const innerRingPts = [];
+        for (let i = 0; i <= 64; i++) {
+          const a = (i / 64) * Math.PI * 2;
+          innerRingPts.push([Math.cos(a) * heliR_Inner, heliZ + Math.sin(a) * heliR_Inner]);
+        }
+        addHelipadQuadStrip(innerRingPts, 0.24);
+
+        // 3) Bold "H" landing mark (aligned with yacht longitudinal axis)
+        const hBarH = 3.6;
+        const hBarW = 2.4;
+        const addRectOnForedeck = (cx, cz, w, l) => {
+          const pts = [
+            [cx, cz - l * 0.5],
+            [cx, cz + l * 0.5],
+          ];
+          addHelipadQuadStrip(pts, w);
+        };
+        addRectOnForedeck(-hBarW * 0.5, heliZ, 0.44, hBarH);
+        addRectOnForedeck( hBarW * 0.5, heliZ, 0.44, hBarH);
+        addHelipadQuadStrip([[-hBarW * 0.5, heliZ], [hBarW * 0.5, heliZ]], 0.44);
+
+        // 4) Perimeter deck stanchions & safety rails wrapping cleanly around the wide flared foredeck bow
+        const stanchionGeo = new THREE.CylinderGeometry(0.032, 0.036, 0.96, 6);
+        const stanchionMats = [];
+        const topRailPts = [];
+        const midRailPts = [];
+        const addRailPt = (x, z, withStanchion = true) => {
+          const y = getForedeckY(z, x);
+          topRailPts.push(new THREE.Vector3(x, y + 0.96, z));
+          midRailPts.push(new THREE.Vector3(x, y + 0.50, z));
+          if (withStanchion) stanchionMats.push(new THREE.Matrix4().makeTranslation(x, y + 0.48, z));
+        };
+        for (let i = 0; i <= 24; i++) {
+          const z = THREE.MathUtils.lerp(26.5, 69.8, i / 24);
+          const { ySheer } = getHullProfileAtZ(z);
+          const x = -(Math.max(0.28, evalHullHalfWidthAtZY(z, ySheer) - 0.36));
+          addRailPt(x, z, true);
+        }
+        addRailPt(0, 70.38, true); // Rounded foredeck bow railing apex
+        for (let i = 24; i >= 0; i--) {
+          const z = THREE.MathUtils.lerp(26.5, 69.8, i / 24);
+          const { ySheer } = getHullProfileAtZ(z);
+          const x = Math.max(0.28, evalHullHalfWidthAtZY(z, ySheer) - 0.36);
+          addRailPt(x, z, true);
+        }
+        foreGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(topRailPts), 84, 0.036, 6, false), subtleRailMat));
+        foreGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(midRailPts), 84, 0.022, 6, false), subtleRailMat));
+        const stanchInst = new THREE.InstancedMesh(stanchionGeo, subtleRailMat, stanchionMats.length);
+        stanchionMats.forEach((m, i) => stanchInst.setMatrixAt(i, m));
+        foreGroup.add(stanchInst);
+
+        root.add(foreGroup);
+      }
+      buildForedeckAndHelipad();
+
+      // =====================================================================
+      // 3. SIX-DECK TIERED SUPERSTRUCTURE, GLAZING BANDS & BRIDGE WING
+      //    Grouped under superGroup so hullHeightScale shifts all tiers in sync
+      // =====================================================================
+      const superGroup = new THREE.Group();
+      superGroup.name = 'Superstructure_Master_Group';
+      superGroup.position.y = sheerDelta;
+      root.add(superGroup);
+
+      const mullionTransforms = [];
+      const deckRailStanchions = [];
+
+      function buildDeckTier(spec) {
+        const {
+          name,
+          yBot,
+          yTop,
+          zFwd,
+          zAft,
+          halfW,
+          bowTaper = 0.58,
+          sternRound = 0.68,
+          fwdRake = 1.6,      // Top front rakes gracefully aft
+          overhangAft = 2.8,  // Sculpted rounded aft terrace ceiling overhang
+          overhangSide = 0.55,
+          windowBand = true,
+          aftTerraceRailing = true,
+        } = spec;
+
+        const tierGroup = new THREE.Group();
+        tierGroup.name = name;
+
+        const samples = 56;
+        const basePlan = makeDeckPlanformPoints(zFwd, zAft, halfW, bowTaper, sternRound, samples);
+        const topPlan = makeDeckPlanformPoints(
+          zFwd - fwdRake,
+          zAft - overhangAft * 0.25,
+          halfW * 0.96,
+          bowTaper,
+          sternRound,
+          samples
+        );
+        const browPlan = makeDeckPlanformPoints(
+          zFwd - fwdRake + 0.55,
+          zAft - overhangAft,
+          halfW + overhangSide,
+          bowTaper,
+          sternRound,
+          samples
+        );
+
+        const h = yTop - yBot;
+        const yWinBot = yBot + h * 0.26;
+        const yWinTop = yTop - h * 0.22;
+
+        // 1) Solid lower tier bulkhead coaming (watertight closed loft)
+        const lowerRings = [
+          basePlan.map((p) => new THREE.Vector3(0, yBot, (zFwd + zAft) * 0.5)),
+          basePlan.map((p) => new THREE.Vector3(p.x, yBot, p.y)),
+          basePlan.map((p, i) => new THREE.Vector3(
+            THREE.MathUtils.lerp(p.x, topPlan[i].x, 0.28),
+            yWinBot,
+            THREE.MathUtils.lerp(p.y, topPlan[i].y, 0.28)
+          )),
+          basePlan.map(() => new THREE.Vector3(0, yWinBot, (zFwd + zAft) * 0.5)),
+        ];
+        const { solidGeo: lowerGeo, wireGeo: lowerWire } = buildLoftAndWire(lowerRings, {
+          ringStep: 1,
+          stringerStep: 4,
+          flipWinding: true,
+        });
+        tierGroup.add(new THREE.Mesh(lowerGeo, superstructureMat));
+        superGroup.add(new THREE.LineSegments(lowerWire, internalMat));
+
+        // 2) Continuous Recessed 3D Glazing Band + Anodized Window Sill/Header Frames + Vertical Mullions
+        if (windowBand) {
+          const glassInset = 0.945;
+          const glassRings = [
+            basePlan.map((p, i) => new THREE.Vector3(
+              THREE.MathUtils.lerp(p.x, topPlan[i].x, 0.28) * glassInset,
+              yWinBot - 0.04,
+              THREE.MathUtils.lerp(p.y, topPlan[i].y, 0.28) * 0.992
+            )),
+            basePlan.map((p, i) => new THREE.Vector3(
+              THREE.MathUtils.lerp(p.x, topPlan[i].x, 0.78) * glassInset,
+              yWinTop + 0.04,
+              THREE.MathUtils.lerp(p.y, topPlan[i].y, 0.78) * 0.992
+            )),
+          ];
+          const { solidGeo: glassGeo } = buildLoftAndWire(glassRings, {
+            ringStep: 1,
+            stringerStep: 4,
+            flipWinding: true,
+          });
+          tierGroup.add(new THREE.Mesh(glassGeo, glassMat));
+
+          // Crisp anodized lower & upper horizontal glazing trim strips
+          for (const [yTrim, frac] of [[yWinBot + 0.04, 0.29], [yWinTop - 0.04, 0.77]]) {
+            const trimPts = basePlan.map((p, i) => new THREE.Vector3(
+              THREE.MathUtils.lerp(p.x, topPlan[i].x, frac) * 0.968,
+              yTrim,
+              THREE.MathUtils.lerp(p.y, topPlan[i].y, frac) * 0.995
+            ));
+            trimPts.push(trimPts[0].clone());
+            const trimCurve = new THREE.CatmullRomCurve3(trimPts, true);
+            tierGroup.add(new THREE.Mesh(new THREE.TubeGeometry(trimCurve, 64, 0.065, 6, true), windowFrameMat));
+          }
+
+          // Vertical anodized mullions distributed cleanly around the glazing band
+          const mullionH = (yWinTop - yWinBot) + 0.06;
+          const yMid = (yWinBot + yWinTop) * 0.5;
+          for (let i = 0; i < samples; i += 2) {
+            const pBot = glassRings[0][i];
+            const pTop = glassRings[1][i];
+            const pNext = glassRings[0][(i + 1) % samples];
+            const mid = pBot.clone().add(pTop).multiplyScalar(0.5);
+            const upV = new THREE.Vector3().subVectors(pTop, pBot).normalize();
+            const tanV = new THREE.Vector3().subVectors(pNext, pBot).normalize();
+            const outN = new THREE.Vector3().crossVectors(upV, tanV).normalize();
+            if (outN.x * mid.x + outN.z * (mid.z - (zFwd + zAft) * 0.5) < 0) outN.negate();
+            const xAxis = new THREE.Vector3().crossVectors(upV, outN).normalize();
+            const mat4 = new THREE.Matrix4().makeBasis(xAxis, upV, outN);
+            mat4.setPosition(mid.addScaledVector(outN, 0.04));
+            mat4.multiply(new THREE.Matrix4().makeScale(0.08, mullionH, 0.12));
+            mullionTransforms.push(mat4);
+          }
+        }
+
+        // 3) Sculpted Upper Deck Slab & Rounded Aft Overhang Eyebrow (watertight closed loft)
+        const slabCenterZ = (zFwd - fwdRake + zAft - overhangAft) * 0.5;
+        const browRings = [
+          browPlan.map(() => new THREE.Vector3(0, yWinTop, slabCenterZ)),
+          topPlan.map((p) => new THREE.Vector3(p.x * 0.96, yWinTop, p.y)),
+          browPlan.map((p) => new THREE.Vector3(p.x, yWinTop + (yTop - yWinTop) * 0.36, p.y)),
+          browPlan.map((p) => new THREE.Vector3(p.x * 0.992, yTop, p.y)),
+          browPlan.map(() => new THREE.Vector3(0, yTop + 0.12, slabCenterZ)),
+        ];
+        const { solidGeo: browGeo, wireGeo: browWire } = buildLoftAndWire(browRings, {
+          ringStep: 1,
+          stringerStep: 4,
+          flipWinding: true,
+        });
+        tierGroup.add(new THREE.Mesh(browGeo, superstructureMat));
+        superGroup.add(new THREE.LineSegments(browWire, internalMat));
+
+        // 4) Fine Perimeter Railing & Glass Balustrade along Aft Overhang Terrace
+        if (aftTerraceRailing) {
+          const railPts = [];
+          for (let i = 0; i < samples; i++) {
+            const p = browPlan[i];
+            if (p.y < zAft + 6.0) {
+              railPts.push(new THREE.Vector3(p.x * 0.965, yTop + 0.98, p.y * 0.995));
+            }
+          }
+          if (railPts.length > 4) {
+            // Sort by angle around aft center for clean continuous curve
+            railPts.sort((a, b) => Math.atan2(a.x, a.z - zAft) - Math.atan2(b.x, b.z - zAft));
+            const railCurve = new THREE.CatmullRomCurve3(railPts);
+            tierGroup.add(new THREE.Mesh(new THREE.TubeGeometry(railCurve, 36, 0.042, 6, false), subtleRailMat));
+
+            for (let k = 0; k < railPts.length; k += 2) {
+              const rp = railPts[k];
+              deckRailStanchions.push(new THREE.Matrix4().makeTranslation(rp.x, yTop + 0.49, rp.z));
+            }
+          }
+        }
+
+        // 5) Exterior Watertight Side Deck Doors on Main/Upper Tiers
+        if (yBot < 15.5) {
+          for (const side of [-1, 1]) {
+            const dZ = THREE.MathUtils.lerp(zAft, zFwd, 0.38);
+            const doorGrp = new THREE.Group();
+            doorGrp.position.set(side * (halfW * 0.96), yBot + h * 0.46, dZ);
+            doorGrp.rotation.y = side > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
+            const dFrame = new THREE.Mesh(new THREE.BoxGeometry(1.12, 2.02, 0.14), windowFrameMat);
+            const dLeaf = new THREE.Mesh(new THREE.BoxGeometry(0.94, 1.84, 0.16), doorMat);
+            dLeaf.position.z = 0.02;
+            const dGlass = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.88, 0.18), glassMat);
+            dGlass.position.set(0, 0.28, 0.03);
+            doorGrp.add(dFrame, dLeaf, dGlass);
+            tierGroup.add(doorGrp);
+          }
+        }
+
+        superGroup.add(tierGroup);
+      }
+
+      // Build all 6 tiered decks of the 141.6m OPUS Superstructure (+1.35m sheer delta, scaled by wRatio)
+      const deckSpecs = [
+        // Deck 1 — Main Deckhouse
+        { name: 'Deck1_Main',        yBot: 5.90,  yTop: 8.95,  zFwd: 25.5, zAft: -48.5, halfW: 9.75 * wRatio, bowTaper: 0.62, sternRound: 0.72, fwdRake: 1.5, overhangAft: 3.4, overhangSide: 0.45 },
+        // Deck 2 — Upper / Owner's Deck
+        { name: 'Deck2_Upper',       yBot: 8.95,  yTop: 11.90, zFwd: 27.8, zAft: -43.5, halfW: 9.35 * wRatio, bowTaper: 0.58, sternRound: 0.70, fwdRake: 2.0, overhangAft: 3.8, overhangSide: 0.55 },
+        // Deck 3 — VIP / Lounge Deck
+        { name: 'Deck3_VIP',         yBot: 11.90, yTop: 14.80, zFwd: 23.6, zAft: -36.0, halfW: 8.35 * wRatio, bowTaper: 0.56, sternRound: 0.68, fwdRake: 2.1, overhangAft: 3.6, overhangSide: 0.52 },
+        // Deck 4 — Observation Deck
+        { name: 'Deck4_Observation', yBot: 14.80, yTop: 17.80, zFwd: 19.6, zAft: -27.2, halfW: 7.35 * wRatio, bowTaper: 0.55, sternRound: 0.66, fwdRake: 2.0, overhangAft: 3.2, overhangSide: 0.48 },
+        // Deck 5 — Bridge Deck
+        { name: 'Deck5_Bridge',      yBot: 17.80, yTop: 20.90, zFwd: 17.8, zAft: -17.5, halfW: 6.25 * wRatio, bowTaper: 0.60, sternRound: 0.64, fwdRake: 1.8, overhangAft: 2.8, overhangSide: 0.44 },
+        // Deck 6 — Sun / Mast Deck
+        { name: 'Deck6_SunMast',     yBot: 20.90, yTop: 24.10, zFwd: 10.2, zAft: -10.5, halfW: 4.95 * wRatio, bowTaper: 0.52, sternRound: 0.62, fwdRake: 2.2, overhangAft: 2.4, overhangSide: 0.36 },
+      ];
+      for (const spec of deckSpecs) buildDeckTier(spec);
+
+      // Flush-mounted aft funnel exhaust cowling on Deck 6 aft
+      const funnelGeo = new THREE.BoxGeometry(3.4, 1.85, 5.2);
+      const funnelMesh = new THREE.Mesh(funnelGeo, superstructureMat);
+      funnelMesh.position.set(0, 24.50, -5.8);
+      superGroup.add(funnelMesh);
+      addXrayEdges(funnelGeo, superGroup).position.copy(funnelMesh.position);
+
+      // =====================================================================
+      // PANORAMIC PROTRUDING BRIDGE WING (y ≈ 18.2m, SPANNING ±11.5m)
+      // =====================================================================
+      function buildPanoramicBridgeWing() {
+        const bwGroup = new THREE.Group();
+        bwGroup.name = 'Panoramic_Bridge_Wing';
+
+        // Sculpted lofted bridge wing stretching proportionally across beam
+        const wingStations = [
+          [-11.55 * wRatio, 19.70, 14.8, 12.6, 0.00],
+          [-11.35 * wRatio, 19.70, 15.1, 12.5, 0.52],
+          [-9.60  * wRatio, 19.67, 15.8, 12.4, 0.92],
+          [-6.40  * wRatio, 19.60, 16.9, 12.3, 1.38],
+          [-3.20  * wRatio, 19.53, 18.2, 12.5, 1.56],
+          [ 0.00,           19.50, 18.8, 12.6, 1.62],
+          [ 3.20  * wRatio, 19.53, 18.2, 12.5, 1.56],
+          [ 6.40  * wRatio, 19.60, 16.9, 12.3, 1.38],
+          [ 9.60  * wRatio, 19.67, 15.8, 12.4, 0.92],
+          [ 11.35 * wRatio, 19.70, 15.1, 12.5, 0.52],
+          [ 11.55 * wRatio, 19.70, 14.8, 12.6, 0.00],
+        ];
+
+        const bwRings = [];
+        for (const [x, yc, zF, zB, hh] of wingStations) {
+          if (hh === 0) {
+            bwRings.push(Array.from({ length: 12 }, () => new THREE.Vector3(x, yc, (zF + zB) * 0.5)));
+            continue;
+          }
+          // Angular forward-raked bridge housing cross-section with dramatic brow visor
+          const ring = [
+            new THREE.Vector3(x, yc - hh,       zB),        // Bottom aft
+            new THREE.Vector3(x, yc - hh * 0.95, zF - 0.55), // Bottom forward sill
+            new THREE.Vector3(x, yc - hh * 0.45, zF - 0.25), // Lower chin
+            new THREE.Vector3(x, yc + hh * 0.42, zF - 0.58), // Forward-raked windshield top
+            new THREE.Vector3(x, yc + hh * 0.68, zF + 0.35), // Protruding sharp brow visor tip!
+            new THREE.Vector3(x, yc + hh * 1.00, zF - 0.15), // Brow upper ridge
+            new THREE.Vector3(x, yc + hh * 0.95, zB + 0.60), // Roof aft
+            new THREE.Vector3(x, yc + hh * 0.40, zB),        // Aft upper corner
+            new THREE.Vector3(x, yc,             zB - 0.05),
+            new THREE.Vector3(x, yc - hh * 0.45, zB),
+            new THREE.Vector3(x, yc - hh * 0.78, zB),
+            new THREE.Vector3(x, yc - hh,       zB + 0.10),
+          ];
+          bwRings.push(ring);
+        }
+
+        const { solidGeo: bwGeo, wireGeo: bwWire } = buildLoftAndWire(bwRings, {
+          ringStep: 1,
+          stringerStep: 2,
+          flipWinding: false,
+        });
+        bwGroup.add(new THREE.Mesh(bwGeo, superstructureMat));
+        bwGroup.add(new THREE.LineSegments(bwWire, internalMat));
+
+        // Wraparound recessed dark-tinted bridge windshield glazing + crisp vertical mullions
+        const paneCount = 13;
+        const winRingPtsBot = [];
+        const winRingPtsTop = [];
+        for (let i = 0; i <= paneCount; i++) {
+          const u = (i / paneCount) * 2 - 1; // -1 starboard to +1 port
+          const x = u * 10.6 * wRatio;
+          const absU = Math.abs(u);
+          const zCurve = THREE.MathUtils.lerp(18.65, 15.15, Math.pow(absU, 1.35));
+          const yBot = THREE.MathUtils.lerp(18.90, 19.20, absU);
+          const yTop = THREE.MathUtils.lerp(20.27, 20.23, absU);
+          winRingPtsBot.push(new THREE.Vector3(x, yBot, zCurve));
+          winRingPtsTop.push(new THREE.Vector3(x, yTop, zCurve - 0.32));
+        }
+
+        const bridgeWinPos = [];
+        const bridgeWinIdx = [];
+        for (let i = 0; i <= paneCount; i++) {
+          const pB = winRingPtsBot[i];
+          const pT = winRingPtsTop[i];
+          bridgeWinPos.push(pB.x, pB.y, pB.z);
+          bridgeWinPos.push(pT.x, pT.y, pT.z);
+          if (i < paneCount) {
+            const b = i * 2;
+            bridgeWinIdx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
+          }
+        }
+        const bridgeWinGeo = new THREE.BufferGeometry();
+        bridgeWinGeo.setAttribute('position', new THREE.Float32BufferAttribute(bridgeWinPos, 3));
+        bridgeWinGeo.setIndex(bridgeWinIdx);
+        bridgeWinGeo.computeVertexNormals();
+        bwGroup.add(new THREE.Mesh(bridgeWinGeo, glassMat));
+
+        // Thin vertical mullions dividing the panoramic bridge glazing
+        for (let i = 0; i <= paneCount; i++) {
+          const pB = winRingPtsBot[i];
+          const pT = winRingPtsTop[i];
+          const mid = pB.clone().add(pT).multiplyScalar(0.5);
+          const upV = new THREE.Vector3().subVectors(pT, pB);
+          const len = upV.length();
+          upV.normalize();
+          const outN = new THREE.Vector3(pB.x * 0.04, 0.15, 1.0).normalize();
+          const xAxis = new THREE.Vector3().crossVectors(upV, outN).normalize();
+          const mat4 = new THREE.Matrix4().makeBasis(xAxis, upV, outN);
+          mat4.setPosition(mid.addScaledVector(outN, 0.05));
+          mat4.multiply(new THREE.Matrix4().makeScale(0.085, len + 0.06, 0.13));
+          mullionTransforms.push(mat4);
+        }
+
+        // Crisp upper & lower anodized bridge glazing framing rails
+        bwGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(winRingPtsBot), 40, 0.075, 6, false), windowFrameMat));
+        bwGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(winRingPtsTop), 40, 0.075, 6, false), windowFrameMat));
+
+        superGroup.add(bwGroup);
+      }
+      buildPanoramicBridgeWing();
+
+      // Commit all superstructure & bridge mullions + deck stanchions into two InstancedMeshes
+      const mullionGeo = new THREE.BoxGeometry(1, 1, 1);
+      const mullionInst = new THREE.InstancedMesh(mullionGeo, windowFrameMat, mullionTransforms.length);
+      mullionTransforms.forEach((m, i) => mullionInst.setMatrixAt(i, m));
+      superGroup.add(mullionInst);
+
+      const dStanchGeo = new THREE.CylinderGeometry(0.028, 0.032, 0.96, 6);
+      const dStanchInst = new THREE.InstancedMesh(dStanchGeo, subtleRailMat, deckRailStanchions.length);
+      deckRailStanchions.forEach((m, i) => dStanchInst.setMatrixAt(i, m));
+      superGroup.add(dStanchInst);
+
+      // =====================================================================
+      // SIGNATURE SWEEPING STRUCTURAL ARCHES (STARBOARD & PORT)
+      // Massive sculpted 3D diagonal arches rising from mid-aft bulwarks (z=-36),
+      // cresting over upper decks (y≈23.5m), sweeping forward (z=+12) into angular
+      // visor overhangs above the navigation bridge.
+      // =====================================================================
+      function buildSweepingArches() {
+        const archGroup = new THREE.Group();
+        archGroup.name = 'Sweeping_Structural_Arches';
+
+        for (const side of [-1, 1]) {
+          const spinePts = [
+            new THREE.Vector3(side *  9.25 * wRatio,  4.60, -40.2), // Deeply buried inside solid aft hull body
+            new THREE.Vector3(side *  9.72 * wRatio,  7.45, -35.4), // Emerging smoothly through aft hull sheer/bulwark
+            new THREE.Vector3(side *  9.55 * wRatio, 11.20, -28.2), // Rising diagonally alongside Upper Deck
+            new THREE.Vector3(side *  8.75 * wRatio, 16.30, -18.5), // Sweeping past VIP / Observation Decks
+            new THREE.Vector3(side *  7.35 * wRatio, 21.10,  -8.2), // Climbing steeply past Bridge tier
+            new THREE.Vector3(side *  5.85 * wRatio, 24.60,   1.8), // Cresting smoothly over Sun Deck
+            new THREE.Vector3(side *  5.55 * wRatio, 24.80,   8.8), // Forward crown arch
+            new THREE.Vector3(side *  5.72 * wRatio, 22.85,  13.2), // Sweeping smoothly downward toward bridge roof
+            new THREE.Vector3(side *  5.92 * wRatio, 21.05,  15.3), // Merging flush into bridge wing upper deck
+            new THREE.Vector3(side *  6.00 * wRatio, 19.95,  15.8), // Seated deeply inside solid bridge wing core
+          ];
+          const archCurve = new THREE.CatmullRomCurve3(spinePts, false, 'centripetal', 0.5);
+
+          // Sculpted chamfered trapezoidal rib cross-section with smooth root fillet flare at bridge & bulwark
+          const profileFn = (t) => {
+            const taper = Math.sin(THREE.MathUtils.clamp(t, 0.04, 0.96) * Math.PI);
+            const rootFillet = 1.0 + 0.34 * THREE.MathUtils.smoothstep(t, 0.80, 1.0)
+                             + 0.22 * (1.0 - THREE.MathUtils.smoothstep(t, 0.0, 0.14));
+            const thickW = THREE.MathUtils.lerp(0.76, 1.18, Math.pow(taper, 0.45)) * rootFillet;
+            const thickH = THREE.MathUtils.lerp(1.02, 1.95, Math.pow(taper, 0.55));
+            return [
+              [-thickW * 0.55, -thickH * 0.50],
+              [ thickW * 0.55, -thickH * 0.50],
+              [ thickW * 0.75, -thickH * 0.15],
+              [ thickW * 0.65,  thickH * 0.35],
+              [ thickW * 0.32,  thickH * 0.52],
+              [-thickW * 0.32,  thickH * 0.52],
+              [-thickW * 0.65,  thickH * 0.35],
+              [-thickW * 0.75, -thickH * 0.15],
+            ];
+          };
+
+          const { solidGeo, wireGeo } = buildCurveLoft(archCurve, 44, profileFn, {
+            ringStep: 3,
+            stringerStep: 2,
+          });
+          archGroup.add(new THREE.Mesh(solidGeo, archMat));
+          archGroup.add(new THREE.LineSegments(wireGeo, internalMat));
+        }
+
+        // Sculpted Overhead Transverse Arch Cross-Bridge tying port & starboard arches over the Sun Deck
+        const bridgeArcCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-5.70 * wRatio, 24.65, 7.6),
+          new THREE.Vector3(-3.00 * wRatio, 25.30, 8.9),
+          new THREE.Vector3( 0.00,          25.53, 9.4),
+          new THREE.Vector3( 3.00 * wRatio, 25.30, 8.9),
+          new THREE.Vector3( 5.70 * wRatio, 24.65, 7.6),
+        ]);
+        const { solidGeo: crossGeo, wireGeo: crossWire } = buildCurveLoft(bridgeArcCurve, 24, (t) => {
+          const s = 0.75 + 0.35 * Math.sin(t * Math.PI);
+          return [
+            [-1.35 * s, -0.48],
+            [ 1.35 * s, -0.48],
+            [ 1.65 * s,  0.05],
+            [ 0.85 * s,  0.52],
+            [-0.85 * s,  0.52],
+            [-1.65 * s,  0.05],
+          ];
+        });
+        archGroup.add(new THREE.Mesh(crossGeo, archMat));
+        archGroup.add(new THREE.LineSegments(crossWire, internalMat));
+
+        superGroup.add(archGroup);
+      }
+      buildSweepingArches();
+
+      // =====================================================================
+      // 4. TOWERING MULTI-TIER LATTICE MAST & FOUR-RADOME CLUSTER (y = 22.7m -> 36.5m)
+      // =====================================================================
+      function buildLatticeMastAndRadomes() {
+        const mastGroup = new THREE.Group();
+        mastGroup.name = 'Mast_And_FourRadomes';
+        mastGroup.position.y = 1.35; // Tracks +1.35m sheer/deck elevation cleanly
+        const mastZ = 1.6;
+
+        // 1. Sculpted Aerodynamic Tapered Central Mast Spine (y = 22.5 to 32.8)
+        const mastStations = [
+          [22.4,  2.10,  4.8, -1.8],
+          [24.4,  1.65,  4.1, -1.5],
+          [26.8,  1.22,  3.2, -1.1],
+          [29.4,  0.86,  2.3, -0.7],
+          [31.8,  0.56,  1.5, -0.4],
+          [33.0,  0.34,  0.9, -0.2],
+          [33.25, 0.00,  0.3,  0.3], // Watertight sealed top pole
+        ];
+        const mastRings = mastStations.map(([y, hw, zF, zB]) => {
+          if (hw === 0) return Array.from({ length: 12 }, () => new THREE.Vector3(0, y, mastZ + zF));
+          const ring = [];
+          const samples = 12;
+          for (let i = 0; i < samples; i++) {
+            const a = (i / samples) * Math.PI * 2;
+            const x = Math.sin(a) * hw;
+            const zLocal = Math.cos(a) > 0 ? Math.cos(a) * zF : Math.cos(a) * Math.abs(zB);
+            ring.push(new THREE.Vector3(x, y, mastZ + zLocal));
+          }
+          return ring;
+        });
+        const { solidGeo: mastSpineGeo, wireGeo: mastSpineWire } = buildLoftAndWire(mastRings, {
+          ringStep: 1,
+          stringerStep: 2,
+          flipWinding: true,
+        });
+        mastGroup.add(new THREE.Mesh(mastSpineGeo, mastMat));
+        mastGroup.add(new THREE.LineSegments(mastSpineWire, internalMat));
+
+        // 2. Open Tapered Lattice Truss Frame (4 corner chords + X-bracing struts)
+        const addStrut = (pA, pB, r = 0.11) => {
+          const dir = new THREE.Vector3().subVectors(pB, pA);
+          const len = dir.length();
+          const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.88, r, len, 8), mastMat);
+          mesh.position.copy(pA).add(pB).multiplyScalar(0.5);
+          mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+          mastGroup.add(mesh);
+        };
+
+        const latticeLevels = [
+          { y: 22.6, dx: 2.35, zF: mastZ + 2.4, zB: mastZ - 2.0 },
+          { y: 25.4, dx: 1.85, zF: mastZ + 1.9, zB: mastZ - 1.5 },
+          { y: 28.0, dx: 1.38, zF: mastZ + 1.4, zB: mastZ - 1.0 },
+          { y: 30.2, dx: 0.96, zF: mastZ + 1.0, zB: mastZ - 0.6 },
+          { y: 32.4, dx: 0.56, zF: mastZ + 0.6, zB: mastZ - 0.3 },
+        ];
+        const getCorners = (lv) => [
+          new THREE.Vector3(-lv.dx, lv.y, lv.zF),
+          new THREE.Vector3( lv.dx, lv.y, lv.zF),
+          new THREE.Vector3( lv.dx, lv.y, lv.zB),
+          new THREE.Vector3(-lv.dx, lv.y, lv.zB),
+        ];
+        for (let i = 0; i < latticeLevels.length - 1; i++) {
+          const c0 = getCorners(latticeLevels[i]);
+          const c1 = getCorners(latticeLevels[i + 1]);
+          for (let k = 0; k < 4; k++) {
+            const kn = (k + 1) % 4;
+            addStrut(c0[k], c1[k], 0.12 - i * 0.015);     // Vertical tapered chord
+            addStrut(c0[k], c0[kn], 0.085);               // Horizontal girt
+            addStrut(c0[k], c1[kn], 0.072);               // Diagonal X-brace 1
+            addStrut(c0[kn], c1[k], 0.072);               // Diagonal X-brace 2
+          }
+        }
+
+        // Helper for spherical satcom radome on flared pedestal + crisp equatorial collar
+        const addRadome = (x, yBase, z, radius) => {
+          const pedH = radius * 0.62;
+          const ped = new THREE.Mesh(
+            new THREE.CylinderGeometry(radius * 0.42, radius * 0.58, pedH, 16),
+            mastMat
+          );
+          ped.position.set(x, yBase + pedH * 0.5, z);
+          mastGroup.add(ped);
+
+          const sphereGeo = new THREE.SphereGeometry(radius, 28, 22);
+          const sphere = new THREE.Mesh(sphereGeo, radomeMat);
+          sphere.position.set(x, yBase + pedH + radius * 0.78, z);
+          mastGroup.add(sphere);
+          addXrayEdges(sphereGeo, mastGroup, 26).position.copy(sphere.position);
+
+          const collar = new THREE.Mesh(
+            new THREE.TorusGeometry(radius * 0.995, radius * 0.032, 8, 32),
+            windowFrameMat
+          );
+          collar.rotation.x = Math.PI / 2;
+          collar.position.copy(sphere.position);
+          mastGroup.add(collar);
+        };
+
+        // 3. Main Radome Platform (y = 25.4m) + FOUR LARGE SPHERICAL SATCOM RADOMES
+        const mainPlatGeo = new THREE.CylinderGeometry(4.4, 3.8, 0.42, 8);
+        mainPlatGeo.scale(1.18, 1.0, 0.95);
+        const mainPlat = new THREE.Mesh(mainPlatGeo, mastMat);
+        mainPlat.position.set(0, 25.35, mastZ + 0.1);
+        mastGroup.add(mainPlat);
+        addXrayEdges(mainPlatGeo, mastGroup).position.copy(mainPlat.position);
+
+        const bigRadomePos = [
+          [-3.15 * mastLatScale, 25.52, mastZ + 1.45],
+          [ 3.15 * mastLatScale, 25.52, mastZ + 1.45],
+          [-2.95 * mastLatScale, 25.52, mastZ - 1.65],
+          [ 2.95 * mastLatScale, 25.52, mastZ - 1.65],
+        ];
+        for (const [rx, ry, rz] of bigRadomePos) {
+          addRadome(rx, ry, rz, 1.18);
+        }
+
+        // 4. Lower Swept Cross-Yardarm + Twin Angled VHF/Comms Wing Fins (y = 27.8m)
+        for (const side of [-1, 1]) {
+          const yardCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0, 27.85, mastZ + 0.3),
+            new THREE.Vector3(side * 2.8, 28.05, mastZ - 0.25),
+            new THREE.Vector3(side * 5.6, 28.35, mastZ - 1.05),
+          ]);
+          const { solidGeo: yardGeo } = buildCurveLoft(yardCurve, 14, (t) => {
+            const s = 1.0 - t * 0.62;
+            return [[-0.42 * s, -0.14 * s], [0.42 * s, -0.14 * s], [0.22 * s, 0.16 * s], [-0.22 * s, 0.16 * s]];
+          });
+          mastGroup.add(new THREE.Mesh(yardGeo, mastMat));
+
+          // Swept angled VHF/comms wing fin flaring diagonally outward
+          const finShape = new THREE.Shape();
+          finShape.moveTo(0, 0);
+          finShape.lineTo(1.65, 0);
+          finShape.lineTo(0.85, 2.35);
+          finShape.lineTo(0.18, 2.35);
+          finShape.closePath();
+          const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.14, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 });
+          finGeo.rotateY(Math.PI / 2);
+          const fin = new THREE.Mesh(finGeo, mastMat);
+          fin.position.set(side * 1.45, 27.95, mastZ + 0.45);
+          fin.rotation.z = -side * 0.48;
+          mastGroup.add(fin);
+        }
+
+        // Tier 1 S-Band Rotating Radar Scanner Bar (forward mast platform, y = 28.45m)
+        const addRadarScanner = (yBase, zPos, barWidth) => {
+          const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.62, 12), mastMat);
+          ped.position.set(0, yBase + 0.31, zPos);
+          mastGroup.add(ped);
+
+          const spinGroup = new THREE.Group();
+          spinGroup.position.set(0, yBase + 0.70, zPos);
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(barWidth, 0.22, 0.34), radomeMat);
+          const capL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.34, 10), radomeMat);
+          capL.rotation.x = Math.PI / 2;
+          capL.position.x = -barWidth * 0.5;
+          const capR = capL.clone();
+          capR.position.x = barWidth * 0.5;
+          spinGroup.add(bar, capL, capR);
+          mastGroup.add(spinGroup);
+          radarSpinners.push(spinGroup);
+        };
+        addRadarScanner(28.05, mastZ + 1.85, 3.85);
+
+        // 5. Upper Radome Platform (y = 29.9m) + FOUR SMALLER UPPER SPHERICAL RADOMES
+        const upperPlatGeo = new THREE.CylinderGeometry(2.65, 2.25, 0.34, 8);
+        upperPlatGeo.scale(1.15, 1.0, 0.95);
+        const upperPlat = new THREE.Mesh(upperPlatGeo, mastMat);
+        upperPlat.position.set(0, 29.85, mastZ + 0.15);
+        mastGroup.add(upperPlat);
+
+        const smallRadomePos = [
+          [-1.85 * mastLatScale, 30.00, mastZ + 0.95],
+          [ 1.85 * mastLatScale, 30.00, mastZ + 0.95],
+          [-1.75 * mastLatScale, 30.00, mastZ - 0.85],
+          [ 1.75 * mastLatScale, 30.00, mastZ - 0.85],
+        ];
+        for (const [rx, ry, rz] of smallRadomePos) {
+          addRadome(rx, ry, rz, 0.66);
+        }
+
+        // 6. Upper X-Band Radar Yardarm & Second Scanner Bar (y = 31.85m)
+        const upperYard = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.18, 0.42), mastMat);
+        upperYard.position.set(0, 31.85, mastZ + 0.15);
+        mastGroup.add(upperYard);
+        addRadarScanner(31.95, mastZ + 0.95, 2.65);
+
+        // 7. Slender Vertical Lightning Spire Peaking Cleanly at y = 36.5m
+        const spirePts = [
+          new THREE.Vector2(0.24,  0.00),
+          new THREE.Vector2(0.16,  1.20),
+          new THREE.Vector2(0.10,  2.40),
+          new THREE.Vector2(0.055, 3.55),
+          new THREE.Vector2(0.022, 4.10),
+          new THREE.Vector2(0.001, 4.20), // Exact peak at y = 32.3 + 4.2 = 36.5m
+        ];
+        const spireGeo = new THREE.LatheGeometry(spirePts, 14);
+        const spireMesh = new THREE.Mesh(spireGeo, mastMat);
+        spireMesh.position.set(0, 32.30, mastZ + 0.15);
+        mastGroup.add(spireMesh);
+
+        // Delicate upper wind-vane / sat-whip cross-ticks on the lightning spire
+        for (const [ty, tw] of [[33.7, 1.45], [34.8, 0.92]]) {
+          const tick = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, tw, 8), subtleRailMat);
+          tick.rotation.z = Math.PI / 2;
+          tick.position.set(0, ty, mastZ + 0.15);
+          mastGroup.add(tick);
+        }
+
+        // Subtle non-blooming masthead marker cap
+        const mastTip = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), crispLineMat);
+        mastTip.position.set(0, 36.48, mastZ + 0.15);
+        mastGroup.add(mastTip);
+
+        superGroup.add(mastGroup);
+      }
+      buildLatticeMastAndRadomes();
+
+      // =====================================================================
+      // 5. INTERNAL SKELETAL HULL FRAMES & BULKHEADS (EVERY 2.6m ALONG Z)
+      //    100% invisible at rest; illuminated ONLY inside the laser scan band
+      // =====================================================================
+      function buildInternalSkeleton() {
+        const skelPts = [];
+
+        // Transverse hull ribs / bulkheads every 2.6m along Z
+        for (let z = -67.6; z <= 65.0; z += 2.6) {
+          const { halfBeam, ySheer, yKeel } = getHullProfileAtZ(z);
+          if (halfBeam < 0.65) continue;
+          const uBowRib = z > BOW_BLEND_Z ? THREE.MathUtils.clamp((70.8 - z) / (70.8 - BOW_BLEND_Z), 0.02, 1.0) : null;
+          const insetRing = buildHullRing(z, uBowRib, 0.94);
+          for (let i = 0; i < insetRing.length; i++) {
+            const p1 = insetRing[i];
+            const p2 = insetRing[(i + 1) % insetRing.length];
+            skelPts.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z);
+          }
+
+          // Internal horizontal deck beams inside the hull
+          for (const deckY of [1.8 * hs, 5.4 * hs]) {
+            if (deckY < ySheer - 0.45 && deckY > yKeel + 0.5) {
+              const spanX = halfBeam * 0.86;
+              skelPts.push(-spanX, deckY, z, spanX, deckY, z);
+            }
+          }
+          // Vertical central bulkhead stanchion
+          skelPts.push(0, yKeel + 0.3, z, 0, ySheer - 0.15, z);
+        }
+
+        // Longitudinal keel & deck girders running bow-to-stern
+        const girderOffsets = [
+          { xFrac: 0.0,  yOfs: -1.6 },
+          { xFrac: 0.0,  yOfs:  1.4 },
+          { xFrac: 0.0,  yOfs:  4.4 },
+          { xFrac: 0.55, yOfs:  1.4 },
+          { xFrac: -0.55, yOfs: 1.4 },
+          { xFrac: 0.68, yOfs:  4.4 },
+          { xFrac: -0.68, yOfs: 4.4 },
+        ];
+        for (const g of girderOffsets) {
+          let prev = null;
+          for (let z = 64.0; z >= -66.0; z -= 2.6) {
+            const { halfBeam, ySheer } = getHullProfileAtZ(z);
+            if (g.yOfs >= ySheer - 0.35) {
+              prev = null;
+              continue;
+            }
+            const cur = new THREE.Vector3(halfBeam * g.xFrac, g.yOfs, z);
+            if (prev) {
+              skelPts.push(prev.x, prev.y, prev.z, cur.x, cur.y, cur.z);
+            }
+            prev = cur;
+          }
+        }
+
+        const skelGeo = new THREE.BufferGeometry();
+        skelGeo.setAttribute('position', new THREE.Float32BufferAttribute(skelPts, 3));
+        const skelLines = new THREE.LineSegments(skelGeo, internalMat);
+        skelLines.name = 'Internal_Skeletal_Bulkheads';
+        root.add(skelLines);
+      }
+      buildInternalSkeleton();
+
+      return { root, radarSpinners };
+    }
+
+    // =========================================================================
+    // SCENE ASSEMBLY + OPTIONAL GLTF LOADER WITH AUTOMATIC FALLBACK
+    // =========================================================================
+    const oceanSurface = createRealisticOcean();
+    scene.add(oceanSurface);
+
+    let activeYacht = null;
+    let activeYachtBaseY = 0.0;
+    let activeRadarSpinners = [];
+    let isProceduralYacht = false;
+
+    function disposeObject3D(obj) {
+      if (!obj) return;
+      const disposedGeos = new Set();
+      const disposedMats = new Set();
+      obj.traverse((child) => {
+        if (child.geometry && !disposedGeos.has(child.geometry)) {
+          child.geometry.dispose();
+          disposedGeos.add(child.geometry);
+        }
+        if (child.material) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          for (const m of mats) {
+            if (!disposedMats.has(m)) {
+              m.dispose();
+              disposedMats.add(m);
+            }
+          }
+        }
+      });
+    }
+
+    function mountProceduralYacht(
+      hullHeightScale = CONFIG.COATING.hullHeight,
+      hullWidthScale = CONFIG.COATING.hullWidth
+    ) {
+      if (activeYacht) {
+        scene.remove(activeYacht);
+        disposeObject3D(activeYacht);
+      }
+      bodyCoatingMaterials.length = 0;
+      for (const key of Object.keys(componentColorMaterials)) {
+        componentColorMaterials[key].length = 0;
+      }
+
+      const { root, radarSpinners } = buildProceduralYacht(hullHeightScale, hullWidthScale);
+      activeYacht = root;
+      activeYachtBaseY = 0.0;
+      activeRadarSpinners = radarSpinners;
+      isProceduralYacht = true;
+      scene.add(root);
+    }
+
+    if (CONFIG.MODEL_URL && CONFIG.MODEL_URL.trim().length > 0) {
+      const loader = new GLTFLoader();
+      const glbScanMat = createObsidianScanMaterial({
+        baseColor: new THREE.Color(0x040406),
+        coatingScale: 1.0,
+        componentGroup: 'hull',
+      });
+
+      loader.load(
+        CONFIG.MODEL_URL,
+        (gltf) => {
+          const model = gltf.scene;
+          const box = new THREE.Box3().setFromObject(model);
+          const size = new THREE.Vector3();
+          box.getSize(size);
+          const maxDim = Math.max(size.x, size.y, size.z);
+          if (maxDim > 0) {
+            model.scale.setScalar(CONFIG.MODEL_TARGET_LENGTH / maxDim);
+          }
+          model.updateMatrixWorld(true);
+          const scaledBox = new THREE.Box3().setFromObject(model);
+          const center = new THREE.Vector3();
+          scaledBox.getCenter(center);
+          model.position.x -= center.x;
+          model.position.z -= center.z;
+          model.position.y -= scaledBox.min.y + 1.5; // Seat submerged keel slightly below y = 0
+          activeYachtBaseY = model.position.y;
+
+          model.traverse((child) => {
+            if (child.isMesh) child.material = glbScanMat;
+          });
+
+          activeYacht = model;
+          scene.add(model);
+        },
+        undefined,
+        (err) => {
+          console.warn('GLTFLoader failed for CONFIG.MODEL_URL; falling back to procedural 141.6m OPUS.', err);
+          mountProceduralYacht();
+        }
+      );
+    } else {
+      mountProceduralYacht();
+    }
+
+    // =========================================================================
+    // SMOOTH INCREMENTAL DAMPED POINTER PARALLAX (PAUSES DURING ORBIT DRAG)
+    // =========================================================================
+    const mouseTarget = { x: 0, y: 0 };
+    const mouseSmooth = { x: 0, y: 0 };
+    let isOrbitDragging = false;
+
+    window.addEventListener('pointermove', (e) => {
+      mouseTarget.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseTarget.y = (e.clientY / window.innerHeight) * 2 - 1;
+    }, { passive: true });
+
+    controls.addEventListener('start', () => { isOrbitDragging = true; });
+    controls.addEventListener('end', () => { isOrbitDragging = false; });
+
+    let prevParallaxX = 0;
+    let prevParallaxY = 0;
+
+    // =========================================================================
+    // RESIZE HANDLER
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      updateResponsiveFov();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bloomPass.resolution.set(w, h);
+    });
+
+    // =========================================================================
+    // ANIMATION LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+      sharedUniforms.uTime.value = elapsed;
+
+      // Sweeping bow-to-stern (+Z -> -Z) X-ray laser scan on smooth eased periodic loop
+      const cyclePos = elapsed % CONFIG.SCAN.cycleDuration;
+      if (cyclePos <= CONFIG.SCAN.sweepDuration) {
+        const u = cyclePos / CONFIG.SCAN.sweepDuration;
+        const eased = easeInOutCubic(u);
+        sharedUniforms.uScanZ.value = THREE.MathUtils.lerp(
+          CONFIG.SCAN.startZ,
+          CONFIG.SCAN.endZ,
+          eased
+        );
+        const env = Math.sin(u * Math.PI);
+        sharedUniforms.uScanActive.value = Math.min(1.0, env * 3.2);
+      } else {
+        sharedUniforms.uScanZ.value = CONFIG.SCAN.startZ + 25.0;
+        sharedUniforms.uScanActive.value = 0.0;
+      }
+
+      // Gentle steady marine radar scanner rotation on the lattice mast
+      for (let i = 0; i < activeRadarSpinners.length; i++) {
+        activeRadarSpinners[i].rotation.y += dt * (i === 0 ? 0.95 : -1.35);
+      }
+
+      // Tight hydrostatic buoyancy coupling around stationary world X=0, Z=0
+      // (heave ±0.10m, pitch & roll ±0.35 deg, roll lever arm scaled with hullWidth)
+      if (activeYacht) {
+        const rollArm = 11.6 * coatingState.hullWidth;
+        const hBow  = sampleOceanHeight(0.0,      52.0, elapsed);
+        const hStn  = sampleOceanHeight(0.0,     -52.0, elapsed);
+        const hPort = sampleOceanHeight( rollArm,  0.0, elapsed);
+        const hStbd = sampleOceanHeight(-rollArm,  0.0, elapsed);
+
+        const maxTiltRad = THREE.MathUtils.degToRad(0.35);
+        const targetHeave = THREE.MathUtils.clamp((hBow + hStn + hPort + hStbd) * 0.25 * 0.38, -0.10, 0.10);
+        const targetPitch = THREE.MathUtils.clamp(-Math.atan2(hBow - hStn, 104.0) * 1.25, -maxTiltRad, maxTiltRad);
+        const targetRoll  = THREE.MathUtils.clamp( Math.atan2(hPort - hStbd, rollArm * 2.0) * 0.50, -maxTiltRad, maxTiltRad);
+
+        const smoothFactor = 1.0 - Math.exp(-dt * 2.6);
+        activeYacht.position.x = 0.0;
+        activeYacht.position.z = 0.0;
+        activeYacht.position.y = THREE.MathUtils.lerp(activeYacht.position.y, activeYachtBaseY + targetHeave, smoothFactor);
+        activeYacht.rotation.x = THREE.MathUtils.lerp(activeYacht.rotation.x, targetPitch, smoothFactor);
+        activeYacht.rotation.z = THREE.MathUtils.lerp(activeYacht.rotation.z, targetRoll, smoothFactor);
+      }
+
+      // Incremental damped pointer parallax around active orbit camera
+      mouseSmooth.x += (mouseTarget.x - mouseSmooth.x) * CONFIG.CAMERA.parallaxDamping;
+      mouseSmooth.y += (mouseTarget.y - mouseSmooth.y) * CONFIG.CAMERA.parallaxDamping;
+
+      if (!isOrbitDragging) {
+        const desiredPX = mouseSmooth.x * CONFIG.CAMERA.parallaxStrengthX;
+        const desiredPY = -mouseSmooth.y * CONFIG.CAMERA.parallaxStrengthY;
+        const deltaPX = desiredPX - prevParallaxX;
+        const deltaPY = desiredPY - prevParallaxY;
+
+        const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+        camera.position.addScaledVector(right, deltaPX);
+        camera.position.y = Math.max(3.2, camera.position.y + deltaPY);
+
+        prevParallaxX = desiredPX;
+        prevParallaxY = desiredPY;
+      }
+
+      controls.update();
+      composer.render();
+    }
+
+    // =========================================================================
+    // COLLAPSIBLE DARK-MODE COATING TUNER UI (DOES NOT WASH OUT WINDOWS)
+    // =========================================================================
+    const coatingState = { ...CONFIG.COATING };
+    const componentColors = { ...DEFAULT_COMPONENT_COLORS };
+
+    function applyCoatingState() {
+      for (const mat of bodyCoatingMaterials) {
+        const scale = mat.userData.isArchMast
+          ? coatingState.archMastScale
+          : (mat.userData.coatingScale ?? 1.0);
+        mat.uniforms.uFresnelIntensity.value = coatingState.rimIntensity * scale;
+        mat.uniforms.uFresnelPower.value = coatingState.rimPower;
+        mat.uniforms.uSpecIntensity.value = coatingState.topSheen * scale;
+        mat.uniforms.uTopDiffuse.value = coatingState.upperCoat * scale;
+      }
+      for (const [group, hex] of Object.entries(componentColors)) {
+        const mats = componentColorMaterials[group] || [];
+        for (const mat of mats) {
+          mat.uniforms.uBaseColor.value.set(hex);
+        }
+      }
+    }
+
+    const panelEl = document.getElementById('coating-panel');
+    const toggleBtn = document.getElementById('panel-toggle');
+    document.getElementById('panel-header').addEventListener('click', () => {
+      panelEl.classList.toggle('collapsed');
+      toggleBtn.textContent = panelEl.classList.contains('collapsed') ? '+' : '−';
+    });
+
+    // Prevent OrbitControls / mouse parallax interference when interacting with panel
+    panelEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+    panelEl.addEventListener('pointermove', (e) => e.stopPropagation());
+    panelEl.addEventListener('wheel', (e) => e.stopPropagation());
+
+    const bindSlider = (inputId, valId, key, digits = 2) => {
+      const input = document.getElementById(inputId);
+      const valEl = document.getElementById(valId);
+      const sync = () => {
+        coatingState[key] = parseFloat(input.value);
+        valEl.textContent = coatingState[key].toFixed(digits);
+        applyCoatingState();
+      };
+      input.value = coatingState[key];
+      valEl.textContent = coatingState[key].toFixed(digits);
+      input.addEventListener('input', sync);
+      return () => {
+        input.value = coatingState[key];
+        valEl.textContent = coatingState[key].toFixed(digits);
+      };
+    };
+
+    const bindColor = (inputId, groupKey) => {
+      const input = document.getElementById(inputId);
+      const sync = () => {
+        componentColors[groupKey] = input.value;
+        applyCoatingState();
+      };
+      input.value = componentColors[groupKey];
+      input.addEventListener('input', sync);
+      return () => { input.value = componentColors[groupKey]; };
+    };
+
+    const allBodyColorInput = document.getElementById('col-all-body');
+    allBodyColorInput.addEventListener('input', () => {
+      const hex = allBodyColorInput.value;
+      for (const k of ['hull', 'superstructure', 'arches', 'mast', 'foredeck', 'doors']) {
+        componentColors[k] = hex;
+      }
+      syncFns.forEach((fn) => fn());
+      applyCoatingState();
+    });
+
+    let appliedHullHeight = CONFIG.COATING.hullHeight;
+    let appliedHullWidth = CONFIG.COATING.hullWidth;
+    let pendingHullRebuild = false;
+
+    function scheduleHullRebuild() {
+      sharedUniforms.uHullWidthScale.value = coatingState.hullWidth;
+      if (pendingHullRebuild) return;
+      pendingHullRebuild = true;
+      requestAnimationFrame(() => {
+        pendingHullRebuild = false;
+        if (
+          Math.abs(coatingState.hullHeight - appliedHullHeight) > 0.0005 ||
+          Math.abs(coatingState.hullWidth - appliedHullWidth) > 0.0005
+        ) {
+          appliedHullHeight = coatingState.hullHeight;
+          appliedHullWidth = coatingState.hullWidth;
+          if (isProceduralYacht) {
+            mountProceduralYacht(appliedHullHeight, appliedHullWidth);
+          } else if (activeYacht) {
+            activeYacht.scale.set(appliedHullWidth, appliedHullHeight, 1.0);
+          }
+          applyCoatingState();
+        }
+      });
+    }
+
+    const bindHullDimSlider = (inputId, valId, key) => {
+      const input = document.getElementById(inputId);
+      const valEl = document.getElementById(valId);
+      const sync = () => {
+        coatingState[key] = parseFloat(input.value);
+        valEl.textContent = coatingState[key].toFixed(2);
+        scheduleHullRebuild();
+      };
+      input.value = coatingState[key];
+      valEl.textContent = coatingState[key].toFixed(2);
+      input.addEventListener('input', sync);
+      return () => {
+        input.value = coatingState[key];
+        valEl.textContent = coatingState[key].toFixed(2);
+        scheduleHullRebuild();
+      };
+    };
+
+    const syncFns = [
+      bindSlider('ctrl-rim-int', 'val-rim-int', 'rimIntensity', 2),
+      bindSlider('ctrl-rim-pow', 'val-rim-pow', 'rimPower', 1),
+      bindSlider('ctrl-spec', 'val-spec', 'topSheen', 3),
+      bindSlider('ctrl-top-diff', 'val-top-diff', 'upperCoat', 3),
+      bindSlider('ctrl-arch-scale', 'val-arch-scale', 'archMastScale', 2),
+      bindHullDimSlider('ctrl-hull-height', 'val-hull-height', 'hullHeight'),
+      bindHullDimSlider('ctrl-hull-width', 'val-hull-width', 'hullWidth'),
+      bindColor('col-hull', 'hull'),
+      bindColor('col-superstructure', 'superstructure'),
+      bindColor('col-arches', 'arches'),
+      bindColor('col-mast', 'mast'),
+      bindColor('col-windows', 'windows'),
+      bindColor('col-foredeck', 'foredeck'),
+      bindColor('col-doors', 'doors'),
+    ];
+
+    document.getElementById('btn-reset-coat').addEventListener('click', () => {
+      Object.assign(coatingState, CONFIG.COATING);
+      Object.assign(componentColors, DEFAULT_COMPONENT_COLORS);
+      allBodyColorInput.value = DEFAULT_COMPONENT_COLORS.hull;
+      syncFns.forEach((fn) => fn());
+      applyCoatingState();
+    });
+
+    const copyBtn = document.getElementById('btn-copy-coat');
+    copyBtn.addEventListener('click', async () => {
+      const snippet = `COATING: ${JSON.stringify(coatingState, null, 2)},\nCOMPONENT_COLORS: ${JSON.stringify(componentColors, null, 2)}`;
+      try {
+        await navigator.clipboard.writeText(snippet);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBtn.textContent = 'Copy Config'; }, 1400);
+      } catch {
+        console.log(snippet);
+        copyBtn.textContent = 'Logged';
+        setTimeout(() => { copyBtn.textContent = 'Copy Config'; }, 1400);
+      }
+    });
+
+    const copyHtmlBtn = document.getElementById('btn-copy-html');
+    copyHtmlBtn.addEventListener('click', async () => {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll('canvas').forEach((c) => c.remove());
+      const fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+      try {
+        await navigator.clipboard.writeText(fullHtml);
+        copyHtmlBtn.textContent = 'Copied Full HTML!';
+        setTimeout(() => { copyHtmlBtn.textContent = 'Copy Full HTML'; }, 1600);
+      } catch {
+        console.log(fullHtml);
+        copyHtmlBtn.textContent = 'Logged to Console';
+        setTimeout(() => { copyHtmlBtn.textContent = 'Copy Full HTML'; }, 1600);
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'h' || e.key === 'H') {
+        panelEl.style.display = panelEl.style.display === 'none' ? '' : 'none';
+      }
+    });
+
+    applyCoatingState();
+    animate();
+  </script>
+</body>
+</html>

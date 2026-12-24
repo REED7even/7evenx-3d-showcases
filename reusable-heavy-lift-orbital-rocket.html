@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reusable Heavy-Lift Orbital Rocket — Obsidian X-Ray Hero</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      color: #e5e7eb;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      outline: none;
+    }
+
+    /* Collapsible Dark-Mode Coating Tuner UI */
+    #coating-panel {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 282px;
+      background: rgba(8, 9, 13, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 10px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72);
+      z-index: 20;
+      user-select: none;
+      font-size: 11px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #coating-panel.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+    }
+    #coating-panel.collapsed .panel-body {
+      display: none;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    #coating-panel.collapsed .panel-header {
+      border-bottom: none;
+    }
+    .panel-title {
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 10px;
+      color: #f3f4f6;
+    }
+    .panel-toggle {
+      font-size: 11px;
+      color: #9ca3af;
+      transition: transform 0.2s ease;
+    }
+    #coating-panel.collapsed .panel-toggle {
+      transform: rotate(-90deg);
+    }
+    .panel-body {
+      padding: 10px 12px 12px;
+      max-height: calc(100vh - 70px);
+      overflow-y: auto;
+    }
+    .section-label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6b7280;
+      margin: 8px 0 6px;
+    }
+    .section-label:first-child {
+      margin-top: 0;
+    }
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .control-row label {
+      color: #d1d5db;
+      flex: 1 1 auto;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .control-row .val {
+      width: 44px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #9ca3af;
+      font-size: 10px;
+    }
+    .control-row input[type="range"] {
+      width: 100px;
+      accent-color: #e5e7eb;
+      cursor: pointer;
+      height: 3px;
+    }
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 8px;
+      margin-bottom: 10px;
+    }
+    .color-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 6px;
+      padding: 3px 6px;
+    }
+    .color-item span {
+      font-size: 10px;
+      color: #d1d5db;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-right: 4px;
+    }
+    .color-item input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      border: none;
+      width: 18px;
+      height: 14px;
+      border-radius: 3px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .color-item input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-item input[type="color"]::-webkit-color-swatch {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 3px;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .btn-row.single {
+      grid-template-columns: 1fr;
+    }
+    button.panel-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: #e5e7eb;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    button.panel-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .panel-hint {
+      margin-top: 7px;
+      font-size: 9px;
+      color: #6b7280;
+      text-align: center;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <aside id="coating-panel" class="collapsed">
+    <div class="panel-header" id="panel-header">
+      <span class="panel-title">Obsidian Coating Tuner</span>
+      <span class="panel-toggle">▾</span>
+    </div>
+    <div class="panel-body">
+      <div class="section-label">Obsidian Surface Coating</div>
+      <div class="control-row">
+        <label for="sl-rimIntensity">Rim Intensity</label>
+        <input id="sl-rimIntensity" type="range" min="0" max="2.5" step="0.02" />
+        <span class="val" id="val-rimIntensity"></span>
+      </div>
+      <div class="control-row">
+        <label for="sl-rimPower">Rim Tightness</label>
+        <input id="sl-rimPower" type="range" min="1.5" max="12.0" step="0.1" />
+        <span class="val" id="val-rimPower"></span>
+      </div>
+      <div class="control-row">
+        <label for="sl-topSheen">Top Sheen</label>
+        <input id="sl-topSheen" type="range" min="0" max="1.0" step="0.01" />
+        <span class="val" id="val-topSheen"></span>
+      </div>
+      <div class="control-row">
+        <label for="sl-upperCoat">Upper Coat</label>
+        <input id="sl-upperCoat" type="range" min="0" max="0.25" step="0.005" />
+        <span class="val" id="val-upperCoat"></span>
+      </div>
+
+      <div class="section-label">Recovery Hardware</div>
+      <div class="control-row">
+        <label for="sl-legsGridFins">Legs &amp; Grid Fins</label>
+        <input id="sl-legsGridFins" type="range" min="0" max="100" step="1" />
+        <span class="val" id="val-legsGridFins"></span>
+      </div>
+
+      <div class="section-label">Component Coatings</div>
+      <div class="color-grid">
+        <div class="color-item"><span>All Body</span><input id="col-allBody" type="color" /></div>
+        <div class="color-item"><span>Booster Hull</span><input id="col-boosterHull" type="color" /></div>
+        <div class="color-item"><span>Upper Stage &amp; Fairing</span><input id="col-upperFairing" type="color" /></div>
+        <div class="color-item"><span>Interstage &amp; Skirt</span><input id="col-interstageSkirt" type="color" /></div>
+        <div class="color-item"><span>Landing Legs</span><input id="col-landingLegs" type="color" /></div>
+        <div class="color-item"><span>Waffle Grid Fins</span><input id="col-gridFins" type="color" /></div>
+        <div class="color-item"><span>Engine Nozzles &amp; Struts</span><input id="col-nozzlesStruts" type="color" /></div>
+        <div class="color-item"><span>Trim &amp; Umbilicals</span><input id="col-trimUmbilicals" type="color" /></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="panel-btn" id="btn-reset">Reset</button>
+        <button class="panel-btn" id="btn-copy-config">Copy Config</button>
+      </div>
+      <div class="btn-row single">
+        <button class="panel-btn" id="btn-copy-html">Copy Full HTML</button>
+      </div>
+      <div class="panel-hint">Press [H] to hide/show panel</div>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // TOP-LEVEL CONFIGURATION — REUSABLE HEAVY-LIFT ORBITAL ROCKET
+    // =========================================================================
+    const CONFIG = {
+      MODEL_URL: '',
+      MODEL_TARGET_HEIGHT: 70.0, // Real-world two-stage orbital launch vehicle height (~70.0m)
+      BACKGROUND_COLOR: 0x000000,
+      FOG_DENSITY: 0.0032,
+
+      // Low three-quarter ground-upward perspective framing full 70m launch vehicle cleanly
+      CAMERA: {
+        position: [-56.0, 26.0, 64.0],
+        target: [0.0, 33.0, 0.0],
+        fov: 36,
+        near: 0.4,
+        far: 600,
+        enableOrbit: true,
+        parallaxStrengthX: 2.4,
+        parallaxStrengthY: 1.05,
+        parallaxDamping: 0.055
+      },
+
+      // Selective bloom calibration (keeps matte obsidian deep & sharp)
+      BLOOM: {
+        threshold: 0.88,
+        strength: 0.48,
+        radius: 0.38
+      },
+
+      // Sweeping base-to-nose (-Y -> +Y) X-ray / laser scan shader
+      SCAN: {
+        startY: -2.2,
+        endY: 72.5,
+        cycleDuration: 8.5,
+        sweepDuration: 5.0,
+        bandHalfWidth: 3.4,
+        coreWidth: 0.36
+      },
+
+      // Obsidian coating & live recovery hardware kinematics
+      COATING: {
+        rimIntensity: 0.74,
+        rimPower: 6.0,
+        topSheen: 0.18,
+        upperCoat: 0.046,
+        legsGridFins: 100, // 100% = fully deployed landing legs & waffle grid fins
+        colors: {
+          allBody: '#06070a',
+          boosterHull: '#07080d',
+          upperFairing: '#090a0f',
+          interstageSkirt: '#040406',
+          landingLegs: '#06070b',
+          gridFins: '#0c0e15',
+          nozzlesStruts: '#141720',
+          trimUmbilicals: '#0b0c12'
+        }
+      }
+    };
+
+    // =========================================================================
+    // SCENE, CAMERA, RENDERER & 4x MSAA SELECTIVE BLOOM PIPELINE
+    // =========================================================================
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(CONFIG.BACKGROUND_COLOR);
+    scene.fog = new THREE.FogExp2(CONFIG.BACKGROUND_COLOR, CONFIG.FOG_DENSITY);
+
+    const camera = new THREE.PerspectiveCamera(
+      CONFIG.CAMERA.fov,
+      window.innerWidth / window.innerHeight,
+      CONFIG.CAMERA.near,
+      CONFIG.CAMERA.far
+    );
+    camera.position.set(...CONFIG.CAMERA.position);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(...CONFIG.CAMERA.target);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.minDistance = 24.0;
+    controls.maxDistance = 195.0;
+    controls.minPolarAngle = 0.08;
+    controls.maxPolarAngle = Math.PI * 0.565; // Allows low upward hero view while staying safely above y = 0
+    controls.enabled = CONFIG.CAMERA.enableOrbit;
+    controls.update();
+
+    const maxSamples = Math.min(4, renderer.capabilities.maxSamples || 4);
+    const msaaTarget = new THREE.WebGLRenderTarget(
+      window.innerWidth,
+      window.innerHeight,
+      {
+        type: THREE.HalfFloatType,
+        samples: maxSamples
+      }
+    );
+
+    const composer = new EffectComposer(renderer, msaaTarget);
+    const renderPass = new RenderPass(scene, camera);
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      CONFIG.BLOOM.strength,
+      CONFIG.BLOOM.radius,
+      CONFIG.BLOOM.threshold
+    );
+    const outputPass = new OutputPass();
+    composer.addPass(renderPass);
+    composer.addPass(bloomPass);
+    composer.addPass(outputPass);
+
+    function updateResponsiveFov() {
+      const aspect = window.innerWidth / window.innerHeight;
+      const baseFovRad = THREE.MathUtils.degToRad(CONFIG.CAMERA.fov);
+      if (aspect < 1.15) {
+        const scale = 1.15 / Math.max(aspect, 0.52);
+        const adj = 2 * Math.atan(Math.tan(baseFovRad * 0.5) * Math.min(scale, 1.55));
+        camera.fov = THREE.MathUtils.radToDeg(adj);
+      } else {
+        camera.fov = CONFIG.CAMERA.fov;
+      }
+      camera.updateProjectionMatrix();
+    }
+    updateResponsiveFov();
+
+    // =========================================================================
+    // SHARED UNIFORMS & CUSTOM GLSL SHADERS
+    // =========================================================================
+    const sharedUniforms = {
+      uTime: { value: 0 },
+      uScanY: { value: CONFIG.SCAN.startY },
+      uBandWidth: { value: CONFIG.SCAN.bandHalfWidth },
+      uCoreWidth: { value: CONFIG.SCAN.coreWidth },
+      uKeyDir: { value: new THREE.Vector3(0.0, 0.90, 0.44).normalize() },
+      uRimDir: { value: new THREE.Vector3(0.0, 0.68, -0.73).normalize() },
+      uFogColor: { value: new THREE.Color(CONFIG.BACKGROUND_COLOR) },
+      uFogDensity: { value: CONFIG.FOG_DENSITY },
+      uLegDeploy: { value: CONFIG.COATING.legsGridFins / 100 }
+    };
+
+    const trackedCoatingMaterials = [];
+
+    function createObsidianScanMaterial(options = {}) {
+      const {
+        baseColor = '#06070a',
+        fresnelIntensity = CONFIG.COATING.rimIntensity,
+        fresnelPower = CONFIG.COATING.rimPower,
+        specIntensity = CONFIG.COATING.topSheen,
+        topDiffuse = CONFIG.COATING.upperCoat,
+        scanGlow = 0.74,
+        trackCoating = true,
+        side = THREE.FrontSide
+      } = options;
+
+      const mat = new THREE.ShaderMaterial({
+        side,
+        uniforms: {
+          uTime: sharedUniforms.uTime,
+          uScanY: sharedUniforms.uScanY,
+          uBandWidth: sharedUniforms.uBandWidth,
+          uCoreWidth: sharedUniforms.uCoreWidth,
+          uKeyDir: sharedUniforms.uKeyDir,
+          uRimDir: sharedUniforms.uRimDir,
+          uFogColor: sharedUniforms.uFogColor,
+          uFogDensity: sharedUniforms.uFogDensity,
+          uBaseColor: { value: new THREE.Color(baseColor) },
+          uRimIntensity: { value: fresnelIntensity },
+          uRimPower: { value: fresnelPower },
+          uTopSheen: { value: specIntensity },
+          uUpperCoat: { value: topDiffuse },
+          uScanGlow: { value: scanGlow }
+        },
+        vertexShader: /* glsl */ `
+          varying vec3 vWorldPos;
+          varying vec3 vWorldNormal;
+          varying vec3 vViewDir;
+
+          void main() {
+            vec4 localPos = vec4(position, 1.0);
+            vec3 localNorm = normal;
+            #ifdef USE_INSTANCING
+              localPos = instanceMatrix * localPos;
+              localNorm = mat3(instanceMatrix) * localNorm;
+            #endif
+            vec4 wp = modelMatrix * localPos;
+            vWorldPos = wp.xyz;
+            vWorldNormal = normalize(mat3(modelMatrix) * localNorm);
+            vViewDir = normalize(cameraPosition - wp.xyz);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uScanY;
+          uniform float uBandWidth;
+          uniform float uCoreWidth;
+          uniform vec3 uKeyDir;
+          uniform vec3 uRimDir;
+          uniform vec3 uFogColor;
+          uniform float uFogDensity;
+          uniform vec3 uBaseColor;
+          uniform float uRimIntensity;
+          uniform float uRimPower;
+          uniform float uTopSheen;
+          uniform float uUpperCoat;
+          uniform float uScanGlow;
+
+          varying vec3 vWorldPos;
+          varying vec3 vWorldNormal;
+          varying vec3 vViewDir;
+
+          void main() {
+            vec3 N = normalize(vWorldNormal);
+            vec3 V = normalize(vViewDir);
+            float ndotv = clamp(dot(N, V), 0.0, 1.0);
+
+            // True grazing-silhouette Fresnel
+            float rimEdge = pow(1.0 - ndotv, uRimPower) * uRimIntensity;
+
+            // Gated Top Sheen & Upper Coat
+            float upMask = smoothstep(0.05, 0.88, N.y);
+            vec3 H = normalize(uKeyDir + V);
+            float spec = pow(max(dot(N, H), 0.0), 42.0) * uTopSheen * upMask;
+            float keyDiff = max(dot(N, uKeyDir), 0.0) * uUpperCoat;
+            float backRim = pow(1.0 - ndotv, uRimPower * 0.85) * max(dot(N, uRimDir), 0.0) * (uRimIntensity * 0.35);
+
+            vec3 col = uBaseColor + vec3(keyDiff) + vec3(spec) + vec3(rimEdge + backRim);
+
+            // Sweeping base-to-nose (-Y -> +Y) X-Ray Laser Scan (strictly on rocket geometry)
+            float distY = abs(vWorldPos.y - uScanY);
+            float band = smoothstep(uBandWidth, 0.0, distY);
+            float laserCore = smoothstep(uCoreWidth, 0.0, distY);
+
+            float grid = 0.5 + 0.5 * sin(vWorldPos.y * 6.5 + (vWorldPos.x + vWorldPos.z) * 5.2);
+            col += vec3(0.45, 0.54, 0.68) * band * (0.28 + 0.25 * grid) * uScanGlow;
+            col += vec3(1.0) * (laserCore * 1.45);
+
+            // Exponential distance fog
+            float d = length(cameraPosition - vWorldPos);
+            float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * d * d);
+            col = mix(col, uFogColor, clamp(fogFactor, 0.0, 1.0));
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+
+      mat.userData.trackCoating = trackCoating;
+      if (trackCoating) trackedCoatingMaterials.push(mat);
+      return mat;
+    }
+
+    function createInternalXrayMaterial() {
+      return new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uScanY: sharedUniforms.uScanY,
+          uBandWidth: sharedUniforms.uBandWidth,
+          uCoreWidth: sharedUniforms.uCoreWidth
+        },
+        vertexShader: /* glsl */ `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uScanY;
+          uniform float uBandWidth;
+          uniform float uCoreWidth;
+          varying vec3 vWorldPos;
+
+          void main() {
+            float distY = abs(vWorldPos.y - uScanY);
+            float band = smoothstep(uBandWidth * 1.12, 0.0, distY);
+            float core = smoothstep(uCoreWidth * 1.45, 0.0, distY);
+            float alpha = band * 0.56 + core * 0.68;
+            if (alpha < 0.01) discard;
+            vec3 col = mix(vec3(0.55, 0.68, 0.88), vec3(1.0), core);
+            gl_FragColor = vec4(col * (0.88 + core * 0.78), alpha);
+          }
+        `
+      });
+    }
+
+    // =========================================================================
+    // LAUNCH PAD GROUND AT y = 0.0 (ZERO X-RAY SCAN BLEED)
+    // =========================================================================
+    function createLaunchPadGround() {
+      const geo = new THREE.PlaneGeometry(520, 520, 1, 1);
+      geo.rotateX(-Math.PI / 2);
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: sharedUniforms.uTime,
+          uFogColor: sharedUniforms.uFogColor,
+          uLegDeploy: sharedUniforms.uLegDeploy
+        },
+        vertexShader: /* glsl */ `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uTime;
+          uniform vec3 uFogColor;
+          uniform float uLegDeploy;
+          varying vec3 vWorldPos;
+
+          float hash21(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+          }
+
+          float valueNoise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            vec2 u = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(hash21(i + vec2(0.0, 0.0)), hash21(i + vec2(1.0, 0.0)), u.x),
+              mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+              u.y
+            );
+          }
+
+          float aaLine(float d, float width) {
+            float fw = max(fwidth(d), 0.004);
+            return 1.0 - smoothstep(width - fw * 0.85, width + fw * 1.15, abs(d));
+          }
+
+          float sdBox(vec2 p, vec2 c, vec2 b) {
+            vec2 d = abs(p - c) - b;
+            return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+          }
+
+          void main() {
+            vec2 p = vWorldPos.xz;
+            float r = length(p);
+
+            // 1. Dark concrete/asphalt orbital launch pad surface
+            float grainFine = hash21(floor(p * 12.0)) * 0.011;
+            float grainMed = valueNoise(p * 2.4) * 0.010;
+            float grainCoarse = valueNoise(p * 0.55) * 0.008;
+            vec3 padSurface = vec3(0.017, 0.019, 0.024) + vec3(grainFine + grainMed + grainCoarse);
+
+            vec3 V = normalize(cameraPosition - vWorldPos);
+            float grazing = pow(1.0 - max(V.y, 0.0), 3.2) * 0.020;
+            vec3 groundCol = padSurface + vec3(grazing);
+
+            // 2. Grounded contact shadows beneath 9-engine cluster & 4 deployed landing leg footpads
+            float engineShadow = exp(-pow(r / 3.2, 2.0)) * 0.84;
+            float boosterAO = exp(-pow(r / 7.8, 2.0)) * 0.36;
+
+            float padR = 8.45;
+            float d0 = length(p - vec2( padR * 0.7071,  padR * 0.7071));
+            float d1 = length(p - vec2(-padR * 0.7071,  padR * 0.7071));
+            float d2 = length(p - vec2(-padR * 0.7071, -padR * 0.7071));
+            float d3 = length(p - vec2( padR * 0.7071, -padR * 0.7071));
+            float legContactMask = smoothstep(0.65, 1.0, uLegDeploy);
+            float footShadows = (
+              exp(-pow(d0 / 1.35, 2.0)) +
+              exp(-pow(d1 / 1.35, 2.0)) +
+              exp(-pow(d2 / 1.35, 2.0)) +
+              exp(-pow(d3 / 1.35, 2.0))
+            ) * 0.88 * legContactMask;
+
+            float shadow = clamp(engineShadow + boosterAO + footShadows, 0.0, 0.93);
+            groundCol *= (1.0 - shadow * 0.86);
+
+            // 3. Anti-aliased orbital landing pad grid & concentric recovery target markings
+            vec2 majorGrid = abs(fract(p * 0.08333 - 0.5) - 0.5) / max(fwidth(p * 0.08333), vec2(0.002));
+            float majorLine = (1.0 - min(min(majorGrid.x, majorGrid.y), 1.0)) * 0.24;
+
+            vec2 minorGrid = abs(fract(p * 0.3333 - 0.5) - 0.5) / max(fwidth(p * 0.3333), vec2(0.002));
+            float minorLine = (1.0 - min(min(minorGrid.x, minorGrid.y), 1.0)) * 0.058;
+
+            // Launch pad perimeter square frame
+            float dPadOuter = abs(sdBox(p, vec2(0.0), vec2(15.5, 15.5)));
+            float dPadInner = abs(sdBox(p, vec2(0.0), vec2(14.7, 14.7)));
+            float padFrame = aaLine(dPadOuter, 0.075) * 0.52 + aaLine(dPadInner, 0.040) * 0.26;
+
+            // Concentric landing-zone bullseye rings & diagonal leg-alignment crosshairs
+            float ringInner = aaLine(r - 3.6, 0.060);
+            float ringLegs = aaLine(r - 8.45, 0.050);
+            float ringOuter = aaLine(r - 12.6, 0.065);
+            float diag1 = aaLine((p.x - p.y) * 0.7071, 0.042) * smoothstep(14.6, 10.5, r) * smoothstep(2.6, 4.2, r);
+            float diag2 = aaLine((p.x + p.y) * 0.7071, 0.042) * smoothstep(14.6, 10.5, r) * smoothstep(2.6, 4.2, r);
+
+            float radialPulse = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(r * 0.75 - uTime * 2.1), 4.0);
+            float targetMarkings = (ringInner * 0.72 + ringLegs * 0.52 + ringOuter * 0.65 + (diag1 + diag2) * 0.45)
+                                 * (0.62 + 0.38 * radialPulse);
+
+            // Pad approach corridor framing lines with traveling light pulse
+            float corridorX = aaLine(abs(p.x) - 15.5, 0.065) * smoothstep(78.0, 16.0, abs(p.y));
+            float corridorZ = aaLine(abs(p.y) - 15.5, 0.065) * smoothstep(78.0, 16.0, abs(p.x));
+            float pulse = 0.25 + 0.75 * pow(0.5 + 0.5 * sin((p.y + p.x) * 0.16 - uTime * 2.0), 5.0);
+
+            float markings = (majorLine + minorLine) * (1.0 - shadow * 0.65)
+                           + padFrame * (0.65 + 0.35 * pulse)
+                           + targetMarkings
+                           + (corridorX + corridorZ) * (0.32 + 0.44 * pulse);
+
+            // 4. Smooth radial fade into #000000 at horizon
+            float tarmacFade = 1.0 - smoothstep(38.0, 132.0, r);
+            float lineFade = 1.0 - smoothstep(46.0, 150.0, r);
+
+            vec3 finalCol = groundCol * tarmacFade + vec3(0.42, 0.48, 0.58) * markings * 0.34 * lineFade;
+            finalCol = mix(uFogColor, finalCol, clamp(max(tarmacFade, lineFade), 0.0, 1.0));
+
+            gl_FragColor = vec4(finalCol, 1.0);
+          }
+        `
+      });
+
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.y = 0.0;
+      scene.add(mesh);
+      return mesh;
+    }
+
+    // =========================================================================
+    // MATERIALS PALETTE (OBSIDIAN X-RAY HERO)
+    // =========================================================================
+    const materials = {
+      boosterMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.boosterHull }),
+      upperStageMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.upperFairing, fresnelIntensity: 0.78 }),
+      fairingMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.upperFairing, fresnelIntensity: 0.80 }),
+      interstageMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.interstageSkirt, fresnelIntensity: 0.66 }),
+      legMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.landingLegs, fresnelIntensity: 0.76 }),
+      gridFinMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.gridFins, fresnelIntensity: 0.86 }),
+      nozzleMat: createObsidianScanMaterial({
+        baseColor: CONFIG.COATING.colors.nozzlesStruts,
+        fresnelIntensity: 0.92,
+        fresnelPower: 4.4,
+        specIntensity: 0.36,
+        topDiffuse: 0.075,
+        side: THREE.DoubleSide
+      }),
+      strutChromeMat: createObsidianScanMaterial({
+        baseColor: CONFIG.COATING.colors.nozzlesStruts,
+        fresnelIntensity: 1.04,
+        fresnelPower: 3.9,
+        specIntensity: 0.46,
+        topDiffuse: 0.10
+      }),
+      trimMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.trimUmbilicals }),
+      internalMat: createInternalXrayMaterial()
+    };
+
+    // =========================================================================
+    // PROCEDURAL AEROSPACE GEOMETRY HELPERS
+    // =========================================================================
+    function addXrayWireframe(mesh, parent, threshold = 24) {
+      const edges = new THREE.EdgesGeometry(mesh.geometry, threshold);
+      const line = new THREE.LineSegments(edges, materials.internalMat);
+      line.position.copy(mesh.position);
+      line.rotation.copy(mesh.rotation);
+      line.scale.copy(mesh.scale);
+      parent.add(line);
+      return line;
+    }
+
+    function createRoundedBox(w, h, d, r = 0.05, segs = 2) {
+      const rc = Math.min(r, w * 0.42, h * 0.42, d * 0.42);
+      const shape = new THREE.Shape();
+      const hw = w * 0.5 - rc;
+      const hh = h * 0.5 - rc;
+      shape.moveTo(-hw, -h * 0.5);
+      shape.lineTo(hw, -h * 0.5);
+      shape.quadraticCurveTo(w * 0.5, -h * 0.5, w * 0.5, -hh);
+      shape.lineTo(w * 0.5, hh);
+      shape.quadraticCurveTo(w * 0.5, h * 0.5, hw, h * 0.5);
+      shape.lineTo(-hw, h * 0.5);
+      shape.quadraticCurveTo(-w * 0.5, h * 0.5, -w * 0.5, hh);
+      shape.lineTo(-w * 0.5, -hh);
+      shape.quadraticCurveTo(-w * 0.5, -h * 0.5, -hw, -h * 0.5);
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: Math.max(0.008, d - rc * 2),
+        bevelEnabled: true,
+        bevelSegments: segs,
+        steps: 1,
+        bevelSize: rc,
+        bevelThickness: rc
+      });
+      geo.center();
+      return geo;
+    }
+
+    function orientMeshBetween(mesh, pA, pB, stretchY = true) {
+      const dir = new THREE.Vector3().subVectors(pB, pA);
+      const len = Math.max(dir.length(), 0.001);
+      mesh.position.copy(pA).addScaledVector(dir, 0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      if (stretchY) mesh.scale.set(1, len, 1);
+    }
+
+    function createEngineBellGeometry(throatR, exitR, height, wallThick = 0.025, radialSegs = 28) {
+      // Closed parabolic bell nozzle profile (outer contour + exit lip + inner contour)
+      const pts = [];
+      const steps = 16;
+      // Outer profile from top throat down to exit lip
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const y = height * (1.0 - t);
+        // Parabolic Rao-like expansion bell curve
+        const bell = Math.pow(t, 0.62);
+        const r = THREE.MathUtils.lerp(throatR, exitR, bell);
+        pts.push(new THREE.Vector2(r, y));
+      }
+      // Lip thickness bevel & inner bell wall back up to throat
+      for (let i = steps; i >= 0; i--) {
+        const t = i / steps;
+        const y = height * (1.0 - t) + (i === steps ? 0.015 : 0.0);
+        const bell = Math.pow(t, 0.62);
+        const r = Math.max(0.04, THREE.MathUtils.lerp(throatR, exitR, bell) - wallThick);
+        pts.push(new THREE.Vector2(r, y));
+      }
+      pts.push(new THREE.Vector2(0.0, height));
+      return new THREE.LatheGeometry(pts, radialSegs);
+    }
+
+    function getFairingRadiusAtY(y) {
+      // Boat-tail (56.90 -> 58.95): r 1.85 -> 2.60
+      // Cylindrical barrel (58.95 -> 64.20): r = 2.60
+      // Tangent-ogive nose cone (64.20 -> 70.00): smooth ogive to r = 0.0
+      const yBoat0 = 56.90;
+      const yBoat1 = 58.95;
+      const yOgive0 = 64.20;
+      const yTip = 70.00;
+      const rCore = 1.85;
+      const rMax = 2.60;
+
+      if (y <= yBoat0) return rCore;
+      if (y <= yBoat1) {
+        const t = (y - yBoat0) / (yBoat1 - yBoat0);
+        const s = t * t * (3.0 - 2.0 * t);
+        return THREE.MathUtils.lerp(rCore, rMax, s);
+      }
+      if (y <= yOgive0) return rMax;
+      if (y >= yTip) return 0.0;
+
+      const u = (y - yOgive0) / (yTip - yOgive0); // 0 at shoulder, 1 at tip
+      // True tangent-ogive + slightly blunted aerodynamic nose cap matching reference
+      const L = yTip - yOgive0; // 5.80m
+      const rho = (rMax * rMax + L * L) / (2.0 * rMax);
+      const xLocal = u * L;
+      const rOgive = Math.sqrt(Math.max(0.0, rho * rho - xLocal * xLocal)) + rMax - rho;
+      // Subtle nose-cap rounding near u -> 1
+      const tipBlend = u > 0.90 ? Math.sqrt(Math.max(0.0, 1.0 - Math.pow((u - 0.90) / 0.10, 2.0))) : 1.0;
+      return u > 0.90 ? Math.min(rOgive, rOgive * 0.45 + (rMax * 0.22) * tipBlend * 0.55) : rOgive;
+    }
+
+    function createOgiveFairingGeometry() {
+      const pts = [];
+      // Bottom inner seal at y = 56.90
+      pts.push(new THREE.Vector2(1.78, 56.90));
+      pts.push(new THREE.Vector2(1.85, 56.90));
+
+      // Boat-tail transition (56.90 -> 58.95)
+      for (let i = 1; i <= 14; i++) {
+        const y = THREE.MathUtils.lerp(56.90, 58.95, i / 14);
+        pts.push(new THREE.Vector2(getFairingRadiusAtY(y), y));
+      }
+      // Barrel (58.95 -> 64.20)
+      for (let i = 1; i <= 8; i++) {
+        const y = THREE.MathUtils.lerp(58.95, 64.20, i / 8);
+        pts.push(new THREE.Vector2(getFairingRadiusAtY(y), y));
+      }
+      // Tangent-ogive nose cone (64.20 -> 70.00), sealing cleanly at r = 0.0
+      for (let i = 1; i <= 32; i++) {
+        const t = i / 32;
+        const y = THREE.MathUtils.lerp(64.20, 70.00, t);
+        const r = i === 32 ? 0.0 : getFairingRadiusAtY(y);
+        pts.push(new THREE.Vector2(r, y));
+      }
+
+      const geo = new THREE.LatheGeometry(pts, 64);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function createDomedTankGeometry(radius, cylHeight, domeHeight, radialSegs = 28) {
+      const pts = [];
+      const halfH = cylHeight * 0.5;
+      // Bottom elliptical dome
+      for (let i = 0; i <= 8; i++) {
+        const a = -Math.PI * 0.5 + (i / 8) * (Math.PI * 0.5);
+        pts.push(new THREE.Vector2(Math.cos(a) * radius, -halfH + Math.sin(a) * domeHeight));
+      }
+      // Top elliptical dome
+      for (let i = 0; i <= 8; i++) {
+        const a = (i / 8) * (Math.PI * 0.5);
+        pts.push(new THREE.Vector2(Math.cos(a) * radius, halfH + Math.sin(a) * domeHeight));
+      }
+      return new THREE.LatheGeometry(pts, radialSegs);
+    }
+
+    function createWaffleGridFinAssembly() {
+      // Built in local fin frame:
+      // +X = radially outward from booster hull (length 2.15m)
+      // Y  = fin depth/thickness (0.28m)
+      // Z  = fin spanwise width (1.68m)
+      const fin = new THREE.Group();
+      const lenX = 2.15;
+      const widthZ = 1.68;
+      const depthY = 0.28;
+      const wallT = 0.065;
+
+      // Perimeter outer frame with curved/swept outer tip
+      const outerShape = new THREE.Shape();
+      const hw = widthZ * 0.5;
+      outerShape.moveTo(0.0, -hw * 0.88);
+      outerShape.lineTo(lenX * 0.78, -hw);
+      outerShape.quadraticCurveTo(lenX, -hw * 0.96, lenX, -hw * 0.62);
+      outerShape.lineTo(lenX, hw * 0.62);
+      outerShape.quadraticCurveTo(lenX, hw * 0.96, lenX * 0.78, hw);
+      outerShape.lineTo(0.0, hw * 0.88);
+      outerShape.closePath();
+
+      const innerHole = new THREE.Path();
+      const ihw = hw - wallT;
+      innerHole.moveTo(wallT, -ihw * 0.87);
+      innerHole.lineTo(lenX * 0.77, -ihw);
+      innerHole.quadraticCurveTo(lenX - wallT, -ihw * 0.94, lenX - wallT, -ihw * 0.58);
+      innerHole.lineTo(lenX - wallT, ihw * 0.58);
+      innerHole.quadraticCurveTo(lenX - wallT, ihw * 0.94, lenX * 0.77, ihw);
+      innerHole.lineTo(wallT, ihw * 0.87);
+      innerHole.closePath();
+      outerShape.holes.push(innerHole);
+
+      const frameGeo = new THREE.ExtrudeGeometry(outerShape, {
+        depth: depthY,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        bevelSize: 0.015,
+        bevelThickness: 0.015
+      });
+      // Extrude is in XY with depth along +Z -> rotateX(-PI/2) maps shapeY->-Z and depthZ->+Y
+      frameGeo.translate(0, 0, -depthY * 0.5);
+      frameGeo.rotateX(-Math.PI * 0.5);
+      const frameMesh = new THREE.Mesh(frameGeo, materials.gridFinMat);
+      fin.add(frameMesh);
+      addXrayWireframe(frameMesh, fin, 28);
+
+      // Swept scalloped leading-edge titanium ribs along the +Y face perimeter
+      const rootBracket = new THREE.Mesh(createRoundedBox(0.24, depthY + 0.06, 0.52, 0.03, 1), materials.gridFinMat);
+      rootBracket.position.set(0.06, 0, 0);
+      fin.add(rootBracket);
+
+      // Crisp intersecting diagonal waffle lattice blades inside the frame
+      // Sample valid line segments clipped against the inner boundary box + corner bevels
+      const bladeThick = 0.026;
+      const bladeDepth = depthY - 0.02;
+      const xMin = wallT + 0.01;
+      const xMax = lenX - wallT - 0.01;
+      const zMin = -ihw + 0.01;
+      const zMax = ihw - 0.01;
+
+      function isInsideFin(x, z) {
+        if (x < xMin || x > xMax || z < zMin || z > zMax) return false;
+        // Root taper
+        const maxZAtX = THREE.MathUtils.lerp(ihw * 0.87, ihw, Math.min(1, x / (lenX * 0.77)));
+        if (Math.abs(z) > maxZAtX) return false;
+        // Outer corner clip
+        if (x > lenX * 0.78 && Math.abs(z) > ihw * 0.62) {
+          const dx = (x - lenX * 0.78) / (lenX * 0.22 - wallT);
+          const dz = (Math.abs(z) - ihw * 0.62) / (ihw * 0.38);
+          if (dx * dx + dz * dz > 0.96) return false;
+        }
+        return true;
+      }
+
+      const diagSpacing = 0.34;
+      [-1, 1].forEach((slope) => {
+        for (let offset = -2.2; offset <= 2.8; offset += diagSpacing) {
+          let pStart = null;
+          let pEnd = null;
+          const samples = 48;
+          for (let s = 0; s <= samples; s++) {
+            const x = THREE.MathUtils.lerp(xMin, xMax, s / samples);
+            const z = slope * (x - 1.05) + offset;
+            if (isInsideFin(x, z)) {
+              if (!pStart) pStart = new THREE.Vector3(x, 0, z);
+              pEnd = new THREE.Vector3(x, 0, z);
+            }
+          }
+          if (pStart && pEnd && pStart.distanceTo(pEnd) > 0.14) {
+            const segLen = pStart.distanceTo(pEnd);
+            const blade = new THREE.Mesh(
+              new THREE.BoxGeometry(segLen, bladeDepth, bladeThick),
+              materials.gridFinMat
+            );
+            blade.position.copy(pStart).add(pEnd).multiplyScalar(0.5);
+            blade.rotation.y = -Math.atan2(pEnd.z - pStart.z, pEnd.x - pStart.x);
+            fin.add(blade);
+          }
+        }
+      });
+
+      return fin;
+    }
+
+    // =========================================================================
+    // KINEMATIC RECOVERY HARDWARE REFERENCES (LANDING LEGS & WAFFLE GRID FINS)
+    // =========================================================================
+    const rocketHandles = {
+      legs: [],      // { azimuth, legPivot, footPivot, upperStrutAnchorLocal, legStrutAttachLocal, strutOuter, strutMid, strutInner, strutCollar }
+      gridFins: []   // { foldPivot, pitchPivot }
+    };
+
+    const LEG_KINEMATICS = {
+      hingeR: 1.96,
+      hingeY: 3.25,
+      legLen: 7.162,        // Distance from hinge (1.96, 3.25) to ankle (8.45, 0.22)
+      strutUpperR: 1.96,
+      strutUpperY: 13.80,   // Upper booster telescoping strut attach lug
+      strutAttachFrac: 0.72 // Strut attaches at 72% down the A-frame leg
+    };
+
+    function updateRecoveryHardware(deployPct) {
+      const t = THREE.MathUtils.clamp(deployPct / 100, 0, 1);
+      sharedUniforms.uLegDeploy.value = t;
+
+      // Smooth cubic ease for realistic hydraulic/pneumatic leg & grid fin deployment
+      const ease = t * t * (3.0 - 2.0 * t);
+
+      // Leg angle in radial-vertical plane:
+      // local +Y along leg shaft -> angle 0 = stowed upright flush against booster
+      // deployed: vector from (1.96, 3.25) to (8.45, 0.22) = (dr=+6.49, dy=-3.03)
+      // angle from +Y toward +R (outward): atan2(6.49, -3.03) = 2.0076 rad (115.03°)
+      const stowedAngle = 0.035; // Slight 2° clearance when stowed upright
+      const deployedAngle = Math.atan2(8.45 - LEG_KINEMATICS.hingeR, 0.22 - LEG_KINEMATICS.hingeY);
+      const currentLegAngle = THREE.MathUtils.lerp(stowedAngle, deployedAngle, ease);
+
+      for (const leg of rocketHandles.legs) {
+        // Rotate leg outward around local Z (in azimuth-aligned radial frame where +X is outward, +Y is up)
+        leg.legPivot.rotation.z = -currentLegAngle;
+
+        // Keep articulated landing footpad horizontal & flush on y = 0.0 when deployed, tucked when stowed
+        const footLevelAngle = currentLegAngle - Math.PI * 0.5;
+        const footStowedAngle = 0.12;
+        leg.footPivot.rotation.z = THREE.MathUtils.lerp(footStowedAngle, footLevelAngle, ease);
+
+        // Compute strut endpoints in azimuth-aligned radial frame
+        const pUpper = new THREE.Vector3(LEG_KINEMATICS.strutUpperR, LEG_KINEMATICS.strutUpperY, 0);
+        const attachDist = LEG_KINEMATICS.legLen * LEG_KINEMATICS.strutAttachFrac;
+        const pAttach = new THREE.Vector3(
+          LEG_KINEMATICS.hingeR + Math.sin(currentLegAngle) * attachDist,
+          LEG_KINEMATICS.hingeY + Math.cos(currentLegAngle) * attachDist,
+          0
+        );
+
+        const dir = new THREE.Vector3().subVectors(pAttach, pUpper);
+        const totalLen = Math.max(dir.length(), 1.0);
+        const unit = dir.clone().normalize();
+
+        // 3-stage telescoping pneumatic strut: outer sleeve (5.1m), mid stage, inner chrome piston
+        const outerLen = Math.min(5.15, totalLen * 0.86);
+        const midEndDist = THREE.MathUtils.lerp(outerLen + 0.12, totalLen * 0.74, ease);
+        const pOuterEnd = pUpper.clone().addScaledVector(unit, outerLen);
+        const pMidStart = pUpper.clone().addScaledVector(unit, Math.max(0.4, outerLen - 0.6));
+        const pMidEnd = pUpper.clone().addScaledVector(unit, Math.max(outerLen + 0.15, midEndDist));
+        const pInnerStart = pUpper.clone().addScaledVector(unit, Math.max(0.5, midEndDist - 0.6));
+
+        orientMeshBetween(leg.strutOuter, pUpper, pOuterEnd, true);
+        orientMeshBetween(leg.strutMid, pMidStart, pMidEnd, true);
+        orientMeshBetween(leg.strutInner, pInnerStart, pAttach, true);
+
+        leg.strutCollar.position.copy(pOuterEnd);
+        leg.strutCollar.quaternion.copy(leg.strutOuter.quaternion);
+      }
+
+      // Four Titanium Waffle Grid Fins: fold flat downward against booster at 0%, deploy radially outward at 100%
+      const finFoldAngle = THREE.MathUtils.lerp(-Math.PI * 0.48, 0.0, ease);
+      const finPitchTrim = THREE.MathUtils.lerp(0.0, 0.14, ease); // Subtle aerodynamic authority cant
+      for (const gf of rocketHandles.gridFins) {
+        gf.foldPivot.rotation.z = finFoldAngle;
+        gf.pitchPivot.rotation.x = finPitchTrim;
+      }
+    }
+
+    // =========================================================================
+    // BUILD PROCEDURAL REUSABLE HEAVY-LIFT ORBITAL ROCKET (~70.0m TALL)
+    // =========================================================================
+    function buildProceduralOrbitalRocket() {
+      const root = new THREE.Group();
+      root.name = 'ReusableHeavyLiftOrbitalRocket';
+
+      const coreR = 1.85; // 3.70m diameter core booster & second stage
+      const legAzimuths = [
+        Math.PI * 0.25,  // 45°  (+X, +Z)
+        Math.PI * 0.75,  // 135° (-X, +Z — directly toward hero camera)
+        Math.PI * 1.25,  // 225° (-X, -Z)
+        Math.PI * 1.75   // 315° (+X, -Z)
+      ];
+
+      // =======================================================================
+      // 1. FIRST-STAGE BOOSTER, OCTAWEB THRUST STRUCTURE & 9-ENGINE CLUSTER
+      // =======================================================================
+      const stage1Group = new THREE.Group();
+      stage1Group.name = 'FirstStageBooster';
+
+      // Main cylindrical First-Stage propellant tank hull (y = 2.40m to 43.50m)
+      const s1BotY = 2.40;
+      const s1TopY = 43.50;
+      const s1Height = s1TopY - s1BotY; // 41.10m
+      const s1MidY = (s1BotY + s1TopY) * 0.5;
+
+      const boosterHull = new THREE.Mesh(
+        new THREE.CylinderGeometry(coreR, coreR, s1Height, 56, 1, false),
+        materials.boosterMat
+      );
+      boosterHull.position.y = s1MidY;
+      stage1Group.add(boosterHull);
+
+      // Lower black thermal base skirt & Octaweb thrust structure (y = 2.35m to 6.85m)
+      const skirtHeight = 4.50;
+      const thermalSkirt = new THREE.Mesh(
+        new THREE.CylinderGeometry(coreR + 0.025, coreR + 0.045, skirtHeight, 56),
+        materials.interstageMat
+      );
+      thermalSkirt.position.y = 2.35 + skirtHeight * 0.5;
+      stage1Group.add(thermalSkirt);
+      addXrayWireframe(thermalSkirt, stage1Group, 36);
+
+      // Octaweb recessed base heatshield plate at y = 2.40m
+      const octawebPlate = new THREE.Mesh(
+        new THREE.CylinderGeometry(coreR + 0.04, coreR - 0.02, 0.28, 48),
+        materials.interstageMat
+      );
+      octawebPlate.position.y = 2.42;
+      stage1Group.add(octawebPlate);
+
+      // Circumferential ring stiffeners, tank weld-seam bands & thermal collar rings
+      const s1RingYs = [2.65, 6.85, 13.80, 19.40, 26.80, 34.50, 42.40, 43.42];
+      s1RingYs.forEach((ry, idx) => {
+        const thick = (idx === 1 || idx === 3 || idx === 7) ? 0.16 : 0.08;
+        const rad = coreR + (idx <= 1 ? 0.052 : 0.026);
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(rad, thick * 0.36, 10, 56),
+          idx <= 1 || idx === 7 ? materials.interstageMat : materials.trimMat
+        );
+        ring.rotation.x = Math.PI * 0.5;
+        ring.position.y = ry;
+        stage1Group.add(ring);
+      });
+
+      // Twin longitudinal propellant/avionics raceway fairings (+X and -X)
+      [-1, 1].forEach((side) => {
+        const rwLen = 38.6;
+        const rwMidY = 23.8;
+        const raceway = new THREE.Mesh(
+          createRoundedBox(0.24, rwLen, 0.34, 0.05, 2),
+          materials.trimMat
+        );
+        raceway.position.set(side * (coreR + 0.07), rwMidY, 0);
+        stage1Group.add(raceway);
+
+        // Aerodynamic tapered nose & tail cones on raceway ends
+        const rwCapTop = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.65, 12), materials.trimMat);
+        rwCapTop.position.set(side * (coreR + 0.07), rwMidY + rwLen * 0.5 + 0.30, 0);
+        const rwCapBot = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.65, 12), materials.trimMat);
+        rwCapBot.rotation.x = Math.PI;
+        rwCapBot.position.set(side * (coreR + 0.07), rwMidY - rwLen * 0.5 - 0.30, 0);
+        stage1Group.add(rwCapTop, rwCapBot);
+
+        // Raceway clamp brackets every 4.5m
+        for (let cy = 7.5; cy <= 41.5; cy += 4.2) {
+          const clamp = new THREE.Mesh(createRoundedBox(0.28, 0.14, 0.40, 0.02, 1), materials.interstageMat);
+          clamp.position.set(side * (coreR + 0.07), cy, 0);
+          stage1Group.add(clamp);
+        }
+
+        // Cold-gas nitrogen attitude control (RCS) thruster pods near top of Stage 1
+        const rcsPod = new THREE.Mesh(createRoundedBox(0.26, 0.72, 0.38, 0.05, 2), materials.trimMat);
+        rcsPod.position.set(side * (coreR + 0.10), 42.65, 0.22);
+        stage1Group.add(rcsPod);
+        for (let n = -1; n <= 1; n += 2) {
+          const rcsNoz = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.16, 10), materials.nozzleMat);
+          rcsNoz.rotation.x = n * Math.PI * 0.5;
+          rcsNoz.position.set(side * (coreR + 0.18), 42.75, 0.22 + n * 0.22);
+          stage1Group.add(rcsNoz);
+        }
+      });
+
+      // Lower Stage 1 LOX / RP-1 quick-disconnect umbilical panel (+Z flank)
+      const qdPanel = new THREE.Mesh(createRoundedBox(0.68, 1.35, 0.18, 0.03, 1), materials.trimMat);
+      qdPanel.position.set(0, 7.65, coreR + 0.04);
+      stage1Group.add(qdPanel);
+
+      // 9-ENGINE SEA-LEVEL NOZZLE CLUSTER (y = 0.92m to 2.55m — clean clearance above y = 0.0!)
+      const engineClusterGroup = new THREE.Group();
+      engineClusterGroup.name = 'OctawebNineEngineCluster';
+
+      const bellHeight = 1.62;
+      const bellGeo = createEngineBellGeometry(0.16, 0.45, bellHeight, 0.028, 28);
+
+      // Build 1 central gimballed engine + 8 outer ring engines
+      const enginePositions = [{ x: 0, z: 0, isCenter: true }];
+      const outerRingR = 1.24;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+        enginePositions.push({
+          x: Math.cos(a) * outerRingR,
+          z: Math.sin(a) * outerRingR,
+          angle: a,
+          isCenter: false
+        });
+      }
+
+      enginePositions.forEach((ep) => {
+        const eng = new THREE.Group();
+        eng.position.set(ep.x, 0.92, ep.z); // Nozzle exit lip at y = 0.92m, top throat at y = 2.54m
+
+        // Contoured regenerative-cooled engine bell
+        const bell = new THREE.Mesh(bellGeo, materials.nozzleMat);
+        eng.add(bell);
+        addXrayWireframe(bell, eng, 34);
+
+        // Regenerative cooling manifold bands around bell exterior
+        [0.24, 0.68, 1.12].forEach((by, bIdx) => {
+          const rBand = THREE.MathUtils.lerp(0.42, 0.24, bIdx / 2);
+          const band = new THREE.Mesh(new THREE.TorusGeometry(rBand, 0.022, 8, 24), materials.strutChromeMat);
+          band.rotation.x = Math.PI * 0.5;
+          band.position.y = by;
+          eng.add(band);
+        });
+
+        // Upper Octaweb engine thermal shroud collar
+        const shroud = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.49, 0.42, 24, 1, true), materials.interstageMat);
+        shroud.position.y = 1.50;
+        eng.add(shroud);
+
+        // Gas-generator turbine exhaust duct & twin hydraulic TVC gimbal actuators
+        if (!ep.isCenter) {
+          const outX = Math.cos(ep.angle);
+          const outZ = Math.sin(ep.angle);
+          const exhaustDuct = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.075, 1.15, 12), materials.strutChromeMat);
+          exhaustDuct.position.set(outX * 0.44, 0.88, outZ * 0.44);
+          exhaustDuct.rotation.z = -outX * 0.12;
+          exhaustDuct.rotation.x = outZ * 0.12;
+          eng.add(exhaustDuct);
+
+          [-0.24, 0.24].forEach((tang) => {
+            const tx = -outZ * tang;
+            const tz = outX * tang;
+            const actuator = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.72, 8), materials.strutChromeMat);
+            actuator.position.set(tx - outX * 0.22, 1.38, tz - outZ * 0.22);
+            actuator.rotation.z = outX * 0.30;
+            actuator.rotation.x = -outZ * 0.30;
+            eng.add(actuator);
+          });
+        }
+
+        engineClusterGroup.add(eng);
+      });
+
+      stage1Group.add(engineClusterGroup);
+      root.add(stage1Group);
+
+      // =======================================================================
+      // 2. FOUR ARTICULATED DEPLOYABLE LANDING LEGS & TELESCOPING STRUTS
+      // =======================================================================
+      const legGroup = new THREE.Group();
+      legGroup.name = 'DeployableLandingLegs';
+
+      const legLen = LEG_KINEMATICS.legLen; // 7.162m
+
+      legAzimuths.forEach((az) => {
+        // Azimuth-aligned local coordinate frame: +X = radially outward, +Y = up
+        const azGroup = new THREE.Group();
+        azGroup.rotation.y = -az;
+
+        // Lower booster hinge clevis & aerodynamic leg-root fairing pocket at y = 3.25m
+        const hingeFairing = new THREE.Mesh(createRoundedBox(0.54, 1.55, 0.96, 0.09, 2), materials.interstageMat);
+        hingeFairing.position.set(coreR - 0.02, LEG_KINEMATICS.hingeY + 0.18, 0);
+        azGroup.add(hingeFairing);
+
+        [-0.34, 0.34].forEach((cz) => {
+          const clevisCheek = new THREE.Mesh(createRoundedBox(0.42, 0.56, 0.10, 0.02, 1), materials.trimMat);
+          clevisCheek.position.set(LEG_KINEMATICS.hingeR - 0.06, LEG_KINEMATICS.hingeY, cz);
+          azGroup.add(clevisCheek);
+        });
+        const hingePin = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.88, 16), materials.strutChromeMat);
+        hingePin.rotation.x = Math.PI * 0.5;
+        hingePin.position.set(LEG_KINEMATICS.hingeR, LEG_KINEMATICS.hingeY, 0);
+        azGroup.add(hingePin);
+
+        // Upper booster telescoping strut attach lug & aerodynamic bracket at y = 13.80m
+        const upperLug = new THREE.Mesh(createRoundedBox(0.44, 0.95, 0.48, 0.06, 2), materials.trimMat);
+        upperLug.position.set(LEG_KINEMATICS.strutUpperR - 0.08, LEG_KINEMATICS.strutUpperY, 0);
+        const upperPin = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.54, 14), materials.strutChromeMat);
+        upperPin.rotation.x = Math.PI * 0.5;
+        upperPin.position.set(LEG_KINEMATICS.strutUpperR, LEG_KINEMATICS.strutUpperY, 0);
+        azGroup.add(upperLug, upperPin);
+
+        // Articulated Carbon-Composite Landing Leg A-Frame (pivots at hinge)
+        const legPivot = new THREE.Group();
+        legPivot.position.set(LEG_KINEMATICS.hingeR, LEG_KINEMATICS.hingeY, 0);
+
+        // Sculpted tapered A-frame outer carbon fairing shell (wide at root, narrowing toward ankle)
+        // Twin converging carbon-composite side beams forming an open A-frame pocket for the strut
+        [-1, 1].forEach((sideZ) => {
+          const pRoot = new THREE.Vector3(0.06, 0.10, sideZ * 0.42);
+          const pTip = new THREE.Vector3(0.04, legLen - 0.15, sideZ * 0.14);
+          const beamLen = pRoot.distanceTo(pTip);
+          const beam = new THREE.Mesh(
+            createRoundedBox(0.32, beamLen, 0.22, 0.045, 2),
+            materials.legMat
+          );
+          orientMeshBetween(beam, pRoot, pTip, false);
+          legPivot.add(beam);
+          addXrayWireframe(beam, legPivot, 28);
+        });
+
+        // Curved aerodynamic outer carbon-composite spine cover along outer face (+X) of leg
+        const spinePts = [];
+        for (let i = 0; i <= 10; i++) {
+          const f = i / 10;
+          const yL = f * legLen;
+          const wL = THREE.MathUtils.lerp(0.46, 0.18, f);
+          const tL = THREE.MathUtils.lerp(0.28, 0.16, f);
+          if (i < 10) {
+            const segH = legLen / 10 + 0.04;
+            const seg = new THREE.Mesh(
+              createRoundedBox(tL, segH, wL * 2.0, 0.04, 1),
+              materials.legMat
+            );
+            seg.position.set(0.16 - f * 0.06, yL + segH * 0.46, 0);
+            legPivot.add(seg);
+          }
+        }
+
+        // Internal cross-web stiffener ribs along the A-frame leg
+        [1.4, 2.8, 4.2, 5.4].forEach((ry) => {
+          const frac = ry / legLen;
+          const spanZ = THREE.MathUtils.lerp(0.76, 0.28, frac);
+          const rib = new THREE.Mesh(createRoundedBox(0.24, 0.18, spanZ, 0.02, 1), materials.trimMat);
+          rib.position.set(0.05, ry, 0);
+          legPivot.add(rib);
+        });
+
+        // Strut attachment clevis & chrome pin at 72% leg span
+        const strutAttachY = legLen * LEG_KINEMATICS.strutAttachFrac;
+        const attachPin = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.56, 14), materials.strutChromeMat);
+        attachPin.rotation.x = Math.PI * 0.5;
+        attachPin.position.set(-0.04, strutAttachY, 0);
+        legPivot.add(attachPin);
+
+        // Articulated Ankle Joint & Wide Circular/Oval Landing Footpad (flush at y = 0.000 when deployed!)
+        const footPivot = new THREE.Group();
+        footPivot.position.set(0.0, legLen, 0.0);
+
+        const ankleBall = new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 12), materials.strutChromeMat);
+        footPivot.add(ankleBall);
+
+        // Wide low-profile crush-core articulated landing pad (bottom sits 0.22m below ankle -> y = 0.000!)
+        const padBase = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.68, 0.16, 28), materials.legMat);
+        padBase.scale.set(1.18, 1.0, 0.92);
+        padBase.position.set(0, -0.14, 0); // Ankle is at y=0.22 -> center at 0.08 -> bottom at 0.000!
+        const padRim = new THREE.Mesh(new THREE.TorusGeometry(0.60, 0.035, 8, 28), materials.trimMat);
+        padRim.rotation.x = Math.PI * 0.5;
+        padRim.scale.set(1.18, 0.92, 1.0);
+        padRim.position.set(0, -0.18, 0);
+        footPivot.add(padBase, padRim);
+        addXrayWireframe(padBase, footPivot, 28);
+
+        legPivot.add(footPivot);
+        azGroup.add(legPivot);
+
+        // 3-Stage Telescoping Pneumatic/Hydraulic Strut (orientated dynamically in updateRecoveryHardware)
+        const strutOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.165, 1.0, 18), materials.interstageMat);
+        const strutCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.175, 0.26, 18), materials.trimMat);
+        const strutMid = new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.122, 1.0, 16), materials.strutChromeMat);
+        const strutInner = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 1.0, 14), materials.strutChromeMat);
+        azGroup.add(strutOuter, strutCollar, strutMid, strutInner);
+
+        rocketHandles.legs.push({
+          azimuth: az,
+          legPivot,
+          footPivot,
+          strutOuter,
+          strutCollar,
+          strutMid,
+          strutInner
+        });
+
+        legGroup.add(azGroup);
+      });
+
+      root.add(legGroup);
+
+      // =======================================================================
+      // 3. COMPOSITE INTERSTAGE COLLAR & FOUR TITANIUM WAFFLE GRID FINS
+      // =======================================================================
+      const interstageGroup = new THREE.Group();
+      interstageGroup.name = 'InterstageAndGridFins';
+
+      // Dark carbon-composite interstage collar (y = 43.50m to 49.50m)
+      const isBotY = 43.50;
+      const isTopY = 49.50;
+      const isHeight = isTopY - isBotY; // 6.00m
+      const interstageShell = new THREE.Mesh(
+        new THREE.CylinderGeometry(coreR + 0.015, coreR + 0.015, isHeight, 56),
+        materials.interstageMat
+      );
+      interstageShell.position.y = (isBotY + isTopY) * 0.5;
+      interstageGroup.add(interstageShell);
+      addXrayWireframe(interstageShell, interstageGroup, 36);
+
+      // Interstage top & bottom separation flange rings + pneumatic latch blisters
+      [isBotY + 0.08, isTopY - 0.08].forEach((fy) => {
+        const flange = new THREE.Mesh(new THREE.TorusGeometry(coreR + 0.045, 0.055, 10, 56), materials.trimMat);
+        flange.rotation.x = Math.PI * 0.5;
+        flange.position.y = fy;
+        interstageGroup.add(flange);
+      });
+
+      // External interstage umbilical disconnect plates
+      [-1, 1].forEach((side) => {
+        const umbPlate = new THREE.Mesh(createRoundedBox(0.20, 1.85, 0.42, 0.04, 1), materials.trimMat);
+        umbPlate.position.set(side * (coreR + 0.06), 46.50, 0);
+        interstageGroup.add(umbPlate);
+      });
+
+      // FOUR TITANIUM WAFFLE GRID FINS (y = 44.30m, 90° intervals aligned with recovery azimuths)
+      legAzimuths.forEach((az) => {
+        const gfAz = new THREE.Group();
+        gfAz.rotation.y = -az;
+        gfAz.position.y = 44.30;
+
+        // Aerodynamic actuator blister housing on interstage wall
+        const blister = new THREE.Mesh(createRoundedBox(0.42, 1.35, 0.56, 0.09, 2), materials.interstageMat);
+        blister.position.set(coreR - 0.02, 0, 0);
+        gfAz.add(blister);
+
+        // Rotating titanium actuator shaft extending radially outward
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.125, 0.52, 16), materials.strutChromeMat);
+        shaft.rotation.z = Math.PI * 0.5;
+        shaft.position.set(coreR + 0.24, 0, 0);
+        gfAz.add(shaft);
+
+        // Fold hinge pivot (folds flat downward against booster at 0%, extends radially at 100%)
+        const foldPivot = new THREE.Group();
+        foldPivot.position.set(coreR + 0.42, 0, 0);
+
+        const hingeKnuckle = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.44, 14), materials.gridFinMat);
+        hingeKnuckle.rotation.x = Math.PI * 0.5;
+        foldPivot.add(hingeKnuckle);
+
+        // Pitch-control pivot around radial axis (+X)
+        const pitchPivot = new THREE.Group();
+        const finMesh = createWaffleGridFinAssembly();
+        pitchPivot.add(finMesh);
+        foldPivot.add(pitchPivot);
+
+        gfAz.add(foldPivot);
+        interstageGroup.add(gfAz);
+
+        rocketHandles.gridFins.push({ foldPivot, pitchPivot });
+      });
+
+      root.add(interstageGroup);
+
+      // =======================================================================
+      // 4. SECOND STAGE & OGIVE PAYLOAD FAIRING (y = 49.50m to 70.00m)
+      // =======================================================================
+      const upperStageGroup = new THREE.Group();
+      upperStageGroup.name = 'SecondStageAndPayloadFairing';
+
+      // Second Stage cylindrical tank body (y = 49.50m to 56.90m)
+      const s2BotY = 49.50;
+      const s2TopY = 56.90;
+      const s2Height = s2TopY - s2BotY; // 7.40m
+      const s2Hull = new THREE.Mesh(
+        new THREE.CylinderGeometry(coreR, coreR, s2Height, 56),
+        materials.upperStageMat
+      );
+      s2Hull.position.y = (s2BotY + s2TopY) * 0.5;
+      upperStageGroup.add(s2Hull);
+
+      // Second Stage structural tank bands, avionics raceway & cold-gas attitude thrusters
+      [50.25, 53.20, 56.65].forEach((ry) => {
+        const band = new THREE.Mesh(new THREE.TorusGeometry(coreR + 0.025, 0.042, 10, 56), materials.trimMat);
+        band.rotation.x = Math.PI * 0.5;
+        band.position.y = ry;
+        upperStageGroup.add(band);
+      });
+      [-1, 1].forEach((side) => {
+        const s2Raceway = new THREE.Mesh(createRoundedBox(0.18, s2Height - 0.5, 0.26, 0.04, 1), materials.trimMat);
+        s2Raceway.position.set(side * (coreR + 0.05), (s2BotY + s2TopY) * 0.5, 0);
+        upperStageGroup.add(s2Raceway);
+
+        const s2Rcs = new THREE.Mesh(createRoundedBox(0.18, 0.46, 0.24, 0.04, 1), materials.trimMat);
+        s2Rcs.position.set(side * (coreR + 0.06), 55.80, 0.26);
+        upperStageGroup.add(s2Rcs);
+      });
+
+      // Ogive Payload Fairing (y = 56.90m to 70.00m, max diameter 5.20m -> r = 2.60m)
+      const fairingMesh = new THREE.Mesh(createOgiveFairingGeometry(), materials.fairingMat);
+      upperStageGroup.add(fairingMesh);
+
+      // Fairing boat-tail & barrel transition rings
+      [56.95, 58.95, 64.20].forEach((fy) => {
+        const rAtY = getFairingRadiusAtY(fy);
+        const fRing = new THREE.Mesh(new THREE.TorusGeometry(rAtY + 0.015, 0.028, 8, 64), materials.trimMat);
+        fRing.rotation.x = Math.PI * 0.5;
+        fRing.position.y = fy;
+        upperStageGroup.add(fRing);
+      });
+
+      // Crisp vertical clamshell separation seam lines along +Z and -Z following exact fairing profile
+      [-1, 1].forEach((zSign) => {
+        const seamPts = [];
+        for (let i = 0; i <= 36; i++) {
+          const y = THREE.MathUtils.lerp(56.95, 69.92, i / 36);
+          const r = getFairingRadiusAtY(y) + 0.022;
+          seamPts.push(new THREE.Vector3(0, y, zSign * r));
+        }
+        const seamCurve = new THREE.CatmullRomCurve3(seamPts);
+        const seamStrip = new THREE.Mesh(
+          new THREE.TubeGeometry(seamCurve, 44, 0.026, 6, false),
+          materials.interstageMat
+        );
+        upperStageGroup.add(seamStrip);
+
+        // Pneumatic clamshell separation latch blisters along seam
+        [59.8, 62.4, 65.2].forEach((ly) => {
+          const rL = getFairingRadiusAtY(ly);
+          const latch = new THREE.Mesh(createRoundedBox(0.18, 0.36, 0.10, 0.02, 1), materials.trimMat);
+          latch.position.set(0, ly, zSign * (rL + 0.02));
+          upperStageGroup.add(latch);
+        });
+      });
+
+      // Acoustic vent ports on fairing barrel
+      [0.35, Math.PI - 0.35, Math.PI + 0.35, -0.35].forEach((va) => {
+        const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.06, 16), materials.interstageMat);
+        vent.rotation.z = Math.PI * 0.5;
+        vent.rotation.y = -va;
+        vent.position.set(Math.cos(va) * 2.59, 60.4, Math.sin(va) * 2.59);
+        upperStageGroup.add(vent);
+      });
+
+      root.add(upperStageGroup);
+
+      // =======================================================================
+      // 5. INTERNAL CRYOGENIC TANKS, FEEDLINES, TURBOPUMPS & PAYLOAD SATELLITE
+      //    (100% INVISIBLE AT REST, ILLUMINATE ONLY INSIDE X-RAY LASER BAND)
+      // =======================================================================
+      const internalGroup = new THREE.Group();
+      internalGroup.name = 'InternalXraySystems';
+
+      function addXrayGeo(geo, x, y, z, threshold = 16, rotX = 0, rotY = 0, rotZ = 0) {
+        const wire = new THREE.LineSegments(new THREE.EdgesGeometry(geo, threshold), materials.internalMat);
+        wire.position.set(x, y, z);
+        wire.rotation.set(rotX, rotY, rotZ);
+        internalGroup.add(wire);
+        return wire;
+      }
+
+      // Stage 1 RP-1 lower domed cryogenic propellant tank (y = 5.8m to 19.0m)
+      const s1Rp1Geo = createDomedTankGeometry(1.62, 10.6, 1.25, 24);
+      addXrayGeo(s1Rp1Geo, 0, 12.4, 0, 14);
+      // Internal anti-slosh baffle rings inside RP-1 tank
+      [8.5, 11.5, 14.5, 17.2].forEach((by) => {
+        addXrayGeo(new THREE.CylinderGeometry(1.56, 1.56, 0.12, 20), 0, by, 0, 20);
+      });
+
+      // Stage 1 LOX upper domed cryogenic propellant tank (y = 19.6m to 42.2m)
+      const s1LoxGeo = createDomedTankGeometry(1.62, 20.0, 1.30, 24);
+      addXrayGeo(s1LoxGeo, 0, 30.9, 0, 14);
+      // Internal LOX tank ring frames & COPV helium pressurant bottles
+      [22.5, 26.5, 30.5, 34.5, 38.5].forEach((by) => {
+        addXrayGeo(new THREE.CylinderGeometry(1.56, 1.56, 0.12, 20), 0, by, 0, 20);
+      });
+      for (let c = 0; c < 4; c++) {
+        const ca = (c / 4) * Math.PI * 2 + Math.PI * 0.25;
+        addXrayGeo(new THREE.CapsuleGeometry(0.24, 1.45, 6, 12), Math.cos(ca) * 0.92, 37.5, Math.sin(ca) * 0.92, 18);
+      }
+
+      // Central LOX transfer feedline downcomer tunnel running through RP-1 tank to Octaweb
+      addXrayGeo(new THREE.CylinderGeometry(0.24, 0.24, 16.5, 14), 0, 11.4, 0, 18);
+
+      // 9-Engine Octaweb turbopump manifolds & propellant distribution ring (y = 2.6m to 5.5m)
+      addXrayGeo(new THREE.TorusGeometry(1.24, 0.22, 10, 24), 0, 3.85, 0, 16, Math.PI * 0.5, 0, 0);
+      addXrayGeo(new THREE.CylinderGeometry(0.68, 0.85, 2.2, 16), 0, 4.10, 0, 18);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+        addXrayGeo(new THREE.CylinderGeometry(0.18, 0.20, 1.85, 10), Math.cos(a) * 1.24, 3.65, Math.sin(a) * 1.24, 18);
+      }
+
+      // Stage 2 Vacuum Engine Bell Nozzle & Pneumatic Pusher Rod inside Interstage (y = 44.3m to 49.4m)
+      const mvacBellGeo = createEngineBellGeometry(0.26, 1.22, 3.65, 0.03, 28);
+      addXrayGeo(mvacBellGeo, 0, 45.20, 0, 14);
+      // Pneumatic stage-separation pusher rod
+      addXrayGeo(new THREE.CylinderGeometry(0.08, 0.08, 4.6, 10), 0, 46.8, 0, 18);
+
+      // Stage 2 RP-1 & LOX domed cryogenic propellant tanks (y = 49.9m to 56.4m)
+      addXrayGeo(createDomedTankGeometry(1.58, 1.85, 0.72, 22), 0, 51.55, 0, 14);
+      addXrayGeo(createDomedTankGeometry(1.58, 1.95, 0.78, 22), 0, 54.75, 0, 14);
+
+      // Multi-Panel Orbital Communications / Constellation Payload Satellite inside Ogive Fairing (y = 57.4m to 67.8m)
+      // Payload Attach Fitting (PAF) frustum cone
+      addXrayGeo(new THREE.CylinderGeometry(0.78, 1.52, 1.65, 20), 0, 58.15, 0, 16);
+      // Central octagonal spacecraft bus
+      addXrayGeo(new THREE.CylinderGeometry(1.05, 1.05, 4.85, 8), 0, 61.55, 0, 12);
+      // Stowed multi-panel solar array wings flanking spacecraft bus (+X & -X)
+      [-1, 1].forEach((sx) => {
+        addXrayGeo(new THREE.BoxGeometry(0.18, 4.45, 1.48), sx * 1.32, 61.55, 0, 12);
+        addXrayGeo(new THREE.BoxGeometry(0.12, 4.25, 1.36), sx * 1.56, 61.55, 0, 12);
+      });
+      // High-gain parabolic communications dish & upper sensor mast
+      addXrayGeo(new THREE.ConeGeometry(0.95, 0.55, 18, 1, true), 0, 64.65, 0, 14, Math.PI, 0, 0);
+      addXrayGeo(new THREE.CylinderGeometry(0.28, 0.42, 2.10, 12), 0, 66.15, 0, 16);
+      addXrayGeo(new THREE.OctahedronGeometry(0.52, 0), 0, 67.55, 0, 12);
+
+      root.add(internalGroup);
+
+      // Initialize landing legs, telescoping struts & titanium waffle grid fins
+      updateRecoveryHardware(CONFIG.COATING.legsGridFins);
+
+      return root;
+    }
+
+    // =========================================================================
+    // GROUND & MODEL LOADING (OPTIONAL GLTFLOADER + PROCEDURAL FALLBACK)
+    // =========================================================================
+    createLaunchPadGround();
+    let rocketGroup = null;
+
+    if (CONFIG.MODEL_URL && CONFIG.MODEL_URL.trim().length > 0) {
+      const loader = new GLTFLoader();
+      loader.load(
+        CONFIG.MODEL_URL,
+        (gltf) => {
+          const model = gltf.scene;
+          const box = new THREE.Box3().setFromObject(model);
+          const size = new THREE.Vector3();
+          box.getSize(size);
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          model.scale.setScalar(CONFIG.MODEL_TARGET_HEIGHT / maxDim);
+          model.traverse((child) => {
+            if (child.isMesh) child.material = materials.boosterMat;
+          });
+          rocketGroup = model;
+          scene.add(rocketGroup);
+        },
+        undefined,
+        (err) => {
+          console.warn('GLTFLoader failed for CONFIG.MODEL_URL; falling back to procedural orbital rocket.', err);
+          rocketGroup = buildProceduralOrbitalRocket();
+          scene.add(rocketGroup);
+        }
+      );
+    } else {
+      rocketGroup = buildProceduralOrbitalRocket();
+      scene.add(rocketGroup);
+    }
+
+    // =========================================================================
+    // POINTER PARALLAX & RESIZE HANDLING
+    // =========================================================================
+    const mouseTarget = new THREE.Vector2(0, 0);
+    const mouseSmooth = new THREE.Vector2(0, 0);
+    let isOrbitDragging = false;
+
+    controls.addEventListener('start', () => { isOrbitDragging = true; });
+    controls.addEventListener('end', () => { isOrbitDragging = false; });
+
+    window.addEventListener('pointermove', (e) => {
+      mouseTarget.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseTarget.y = (e.clientY / window.innerHeight) * 2 - 1;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      updateResponsiveFov();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+      bloomPass.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // COLLAPSIBLE DARK-MODE COATING TUNER UI
+    // =========================================================================
+    const coatingState = JSON.parse(JSON.stringify(CONFIG.COATING));
+    const panelEl = document.getElementById('coating-panel');
+    const headerEl = document.getElementById('panel-header');
+
+    ['pointerdown', 'pointermove', 'wheel'].forEach((evt) => {
+      panelEl.addEventListener(evt, (e) => e.stopPropagation());
+    });
+
+    headerEl.addEventListener('click', () => {
+      panelEl.classList.toggle('collapsed');
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'h' || e.key === 'H') {
+        panelEl.classList.toggle('hidden');
+      }
+    });
+
+    function syncShaderUniforms() {
+      for (const mat of trackedCoatingMaterials) {
+        mat.uniforms.uRimIntensity.value = coatingState.rimIntensity;
+        mat.uniforms.uRimPower.value = coatingState.rimPower;
+        mat.uniforms.uTopSheen.value = coatingState.topSheen;
+        mat.uniforms.uUpperCoat.value = coatingState.upperCoat;
+      }
+      updateRecoveryHardware(coatingState.legsGridFins);
+    }
+
+    function bindSlider(id, valId, key, suffix = '', decimals = 2) {
+      const sl = document.getElementById(id);
+      const val = document.getElementById(valId);
+      sl.value = coatingState[key];
+      val.textContent = Number(coatingState[key]).toFixed(decimals) + suffix;
+      sl.addEventListener('input', () => {
+        coatingState[key] = parseFloat(sl.value);
+        val.textContent = coatingState[key].toFixed(decimals) + suffix;
+        syncShaderUniforms();
+      });
+    }
+
+    bindSlider('sl-rimIntensity', 'val-rimIntensity', 'rimIntensity', '', 2);
+    bindSlider('sl-rimPower', 'val-rimPower', 'rimPower', '', 2);
+    bindSlider('sl-topSheen', 'val-topSheen', 'topSheen', '', 2);
+    bindSlider('sl-upperCoat', 'val-upperCoat', 'upperCoat', '', 3);
+    bindSlider('sl-legsGridFins', 'val-legsGridFins', 'legsGridFins', '%', 0);
+
+    const colorBindings = [
+      ['col-boosterHull', 'boosterHull', [materials.boosterMat]],
+      ['col-upperFairing', 'upperFairing', [materials.upperStageMat, materials.fairingMat]],
+      ['col-interstageSkirt', 'interstageSkirt', [materials.interstageMat]],
+      ['col-landingLegs', 'landingLegs', [materials.legMat]],
+      ['col-gridFins', 'gridFins', [materials.gridFinMat]],
+      ['col-nozzlesStruts', 'nozzlesStruts', [materials.nozzleMat, materials.strutChromeMat]],
+      ['col-trimUmbilicals', 'trimUmbilicals', [materials.trimMat]]
+    ];
+
+    for (const [id, key, mats] of colorBindings) {
+      const inp = document.getElementById(id);
+      inp.value = coatingState.colors[key];
+      inp.addEventListener('input', () => {
+        coatingState.colors[key] = inp.value;
+        mats.forEach((m) => m.uniforms.uBaseColor.value.set(inp.value));
+      });
+    }
+
+    const allBodyInp = document.getElementById('col-allBody');
+    allBodyInp.value = coatingState.colors.allBody;
+    allBodyInp.addEventListener('input', () => {
+      coatingState.colors.allBody = allBodyInp.value;
+      for (const [id, key, mats] of colorBindings) {
+        coatingState.colors[key] = allBodyInp.value;
+        document.getElementById(id).value = allBodyInp.value;
+        mats.forEach((m) => m.uniforms.uBaseColor.value.set(allBodyInp.value));
+      }
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      Object.assign(coatingState, JSON.parse(JSON.stringify(CONFIG.COATING)));
+      const sliderMap = [
+        ['rimIntensity', 'sl-rimIntensity', 'val-rimIntensity', '', 2],
+        ['rimPower', 'sl-rimPower', 'val-rimPower', '', 2],
+        ['topSheen', 'sl-topSheen', 'val-topSheen', '', 2],
+        ['upperCoat', 'sl-upperCoat', 'val-upperCoat', '', 3],
+        ['legsGridFins', 'sl-legsGridFins', 'val-legsGridFins', '%', 0]
+      ];
+      for (const [k, sid, vid, suffix, dec] of sliderMap) {
+        document.getElementById(sid).value = coatingState[k];
+        document.getElementById(vid).textContent = Number(coatingState[k]).toFixed(dec) + suffix;
+      }
+      allBodyInp.value = coatingState.colors.allBody;
+      for (const [id, key, mats] of colorBindings) {
+        document.getElementById(id).value = coatingState.colors[key];
+        mats.forEach((m) => m.uniforms.uBaseColor.value.set(coatingState.colors[key]));
+      }
+      syncShaderUniforms();
+    });
+
+    document.getElementById('btn-copy-config').addEventListener('click', () => {
+      navigator.clipboard.writeText(JSON.stringify(coatingState, null, 2));
+    });
+
+    document.getElementById('btn-copy-html').addEventListener('click', () => {
+      const clone = document.documentElement.cloneNode(true);
+      const canvas = clone.querySelector('canvas');
+      if (canvas) canvas.remove();
+      navigator.clipboard.writeText('<!DOCTYPE html>\n' + clone.outerHTML);
+    });
+
+    // =========================================================================
+    // MAIN ANIMATION LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.elapsedTime;
+      clock.getDelta();
+      sharedUniforms.uTime.value = elapsed;
+
+      // Periodic base-to-nose (-Y -> +Y) X-Ray Laser Scan
+      const cyclePos = elapsed % CONFIG.SCAN.cycleDuration;
+      if (cyclePos <= CONFIG.SCAN.sweepDuration) {
+        const u = cyclePos / CONFIG.SCAN.sweepDuration;
+        sharedUniforms.uScanY.value = THREE.MathUtils.lerp(
+          CONFIG.SCAN.startY,
+          CONFIG.SCAN.endY,
+          u
+        );
+      } else {
+        sharedUniforms.uScanY.value = CONFIG.SCAN.endY + 42.0;
+      }
+
+      // Incremental damped pointer parallax (paused during active orbit drag)
+      mouseSmooth.x += (mouseTarget.x - mouseSmooth.x) * CONFIG.CAMERA.parallaxDamping;
+      mouseSmooth.y += (mouseTarget.y - mouseSmooth.y) * CONFIG.CAMERA.parallaxDamping;
+
+      if (!isOrbitDragging) {
+        const desiredPX = mouseSmooth.x * CONFIG.CAMERA.parallaxStrengthX;
+        const desiredPY = -mouseSmooth.y * CONFIG.CAMERA.parallaxStrengthY;
+        camera.position.x += (desiredPX - (camera.userData.lastPX || 0));
+        camera.position.y += (desiredPY - (camera.userData.lastPY || 0));
+        camera.userData.lastPX = desiredPX;
+        camera.userData.lastPY = desiredPY;
+      }
+
+      // Safety clamp so camera never clips below the launch pad datum y = 0.0
+      if (camera.position.y < 1.2) camera.position.y = 1.2;
+
+      controls.update();
+      composer.render();
+    }
+    animate();
+  </script>
+</body>
+</html>

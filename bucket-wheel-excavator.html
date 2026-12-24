@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mega Bucket-Wheel Excavator — Obsidian X-Ray Hero</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      color: #e5e7eb;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      outline: none;
+    }
+
+    /* Collapsible Dark-Mode Coating Tuner UI */
+    #coating-panel {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 286px;
+      background: rgba(8, 9, 13, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 10px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72);
+      z-index: 20;
+      user-select: none;
+      font-size: 11px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #coating-panel.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+    }
+    #coating-panel.collapsed .panel-body {
+      display: none;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    #coating-panel.collapsed .panel-header {
+      border-bottom: none;
+    }
+    .panel-title {
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 10px;
+      color: #f3f4f6;
+    }
+    .panel-toggle {
+      font-size: 11px;
+      color: #9ca3af;
+      transition: transform 0.2s ease;
+    }
+    #coating-panel.collapsed .panel-toggle {
+      transform: rotate(-90deg);
+    }
+    .panel-body {
+      padding: 10px 12px 12px;
+      max-height: calc(100vh - 70px);
+      overflow-y: auto;
+    }
+    .section-label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6b7280;
+      margin: 8px 0 6px;
+    }
+    .section-label:first-child {
+      margin-top: 0;
+    }
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .control-row label {
+      color: #d1d5db;
+      flex: 1 1 auto;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .control-row .val {
+      width: 42px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #9ca3af;
+      font-size: 10px;
+    }
+    .control-row input[type="range"] {
+      width: 104px;
+      accent-color: #e5e7eb;
+      cursor: pointer;
+      height: 3px;
+    }
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 8px;
+      margin-bottom: 10px;
+    }
+    .color-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 6px;
+      padding: 3px 6px;
+    }
+    .color-item span {
+      font-size: 9.5px;
+      color: #d1d5db;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-right: 4px;
+    }
+    .color-item input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      border: none;
+      width: 18px;
+      height: 14px;
+      border-radius: 3px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .color-item input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-item input[type="color"]::-webkit-color-swatch {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 3px;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .btn-row.single {
+      grid-template-columns: 1fr;
+    }
+    button.panel-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: #e5e7eb;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    button.panel-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .dir-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      width: 154px;
+    }
+    .dir-btn {
+      background: rgba(255, 255, 255, 0.05);
+      color: #9ca3af;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 9.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .dir-btn.active {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+    .panel-hint {
+      margin-top: 7px;
+      font-size: 9px;
+      color: #6b7280;
+      text-align: center;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <aside id="coating-panel" class="collapsed">
+    <div class="panel-header" id="panel-header">
+      <span class="panel-title">Obsidian Coating Tuner</span>
+      <span class="panel-toggle">▾</span>
+    </div>
+    <div class="panel-body">
+      <div class="section-label">Shader &amp; Excavator Kinematics</div>
+      <div class="control-row">
+        <label for="sl-rimIntensity">Rim Intensity</label>
+        <input id="sl-rimIntensity" type="range" min="0" max="2.5" step="0.02" />
+        <span class="val" id="val-rimIntensity"></span>
+      </div>
+      <div class="control-row">
+        <label for="sl-rimPower">Rim Tightness</label>
+        <input id="sl-rimPower" type="range" min="1.5" max="12.0" step="0.1" />
+        <span class="val" id="val-rimPower"></span>
+      </div>
+      <div class="control-row">
+        <label for="sl-topSheen">Top Sheen</label>
+        <input id="sl-topSheen" type="range" min="0" max="1.0" step="0.01" />
+        <span class="val" id="val-topSheen"></span>
+      </div>
+      <div class="control-row">
+        <label for="sl-upperCoat">Upper Coat</label>
+        <input id="sl-upperCoat" type="range" min="0" max="0.25" step="0.005" />
+        <span class="val" id="val-upperCoat"></span>
+      </div>
+      <div class="control-row">
+        <label for="sl-wheelRpm">Bucket Wheel RPM</label>
+        <input id="sl-wheelRpm" type="range" min="0" max="12" step="0.2" />
+        <span class="val" id="val-wheelRpm"></span>
+      </div>
+      <div class="control-row">
+        <label>Wheel Direction</label>
+        <div class="dir-toggle">
+          <button type="button" class="dir-btn" id="btn-dir-fwd">Forward (+)</button>
+          <button type="button" class="dir-btn" id="btn-dir-rev">Reverse (−)</button>
+        </div>
+      </div>
+      <div class="control-row">
+        <label for="sl-slewAngle">Superstructure Slew</label>
+        <input id="sl-slewAngle" type="range" min="-180" max="180" step="0.5" />
+        <span class="val" id="val-slewAngle"></span>
+      </div>
+
+      <div class="section-label">Component Colors</div>
+      <div class="color-grid">
+        <div class="color-item"><span>All Body</span><input id="col-allBody" type="color" /></div>
+        <div class="color-item"><span>Lattice Booms &amp; Pylon</span><input id="col-boomsPylon" type="color" /></div>
+        <div class="color-item"><span>Bucket Wheel &amp; Buckets</span><input id="col-bucketWheel" type="color" /></div>
+        <div class="color-item"><span>Machinery House &amp; Cab</span><input id="col-houseCab" type="color" /></div>
+        <div class="color-item"><span>Crawler Tracks</span><input id="col-crawlerTracks" type="color" /></div>
+        <div class="color-item"><span>Counterweight &amp; Base</span><input id="col-counterweightBase" type="color" /></div>
+        <div class="color-item"><span>Cab Windows</span><input id="col-cabWindows" type="color" /></div>
+        <div class="color-item"><span>Cables &amp; Handrails</span><input id="col-cablesHandrails" type="color" /></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="panel-btn" id="btn-reset">Reset</button>
+        <button class="panel-btn" id="btn-copy-config">Copy Config</button>
+      </div>
+      <div class="btn-row single">
+        <button class="panel-btn" id="btn-copy-html">Copy Full HTML</button>
+      </div>
+      <div class="panel-hint">Press [H] to hide/show panel</div>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // TOP-LEVEL CONFIGURATION — MEGA BUCKET-WHEEL EXCAVATOR
+    // =========================================================================
+    const CONFIG = {
+      MODEL_URL: '',
+      MODEL_TARGET_LENGTH: 32.0,
+      BACKGROUND_COLOR: 0x000000,
+      FOG_DENSITY: 0.0045,
+      CAMERA: {
+        position: [-36.0, 10.5, 42.0],
+        target: [0.0, 6.8, 0.5],
+        fov: 38,
+        near: 0.35,
+        far: 380,
+        enableOrbit: true,
+        parallaxStrengthX: 1.8,
+        parallaxStrengthY: 0.72,
+        parallaxDamping: 0.055
+      },
+      BLOOM: {
+        threshold: 0.88,
+        strength: 0.48,
+        radius: 0.38
+      },
+      SCAN: {
+        startZ: 18.5,
+        endZ: -17.5,
+        cycleDuration: 8.5,
+        sweepDuration: 5.0,
+        bandHalfWidth: 2.15,
+        coreWidth: 0.18
+      },
+      COATING: {
+        rimIntensity: 0.72,
+        rimPower: 5.8,
+        topSheen: 0.16,
+        upperCoat: 0.042,
+        wheelRpm: 3.2,
+        wheelDirection: 1, // 1 = Forward (opposite of -1), -1 = Reverse
+        slewAngle: 0.0,
+        colors: {
+          allBody: '#06070a',
+          boomsPylon: '#07080d',
+          bucketWheel: '#08090f',
+          houseCab: '#07080c',
+          crawlerTracks: '#040406',
+          counterweightBase: '#06070b',
+          cabWindows: '#010205',
+          cablesHandrails: '#090a0f'
+        }
+      }
+    };
+
+    // =========================================================================
+    // SCENE, CAMERA, RENDERER & 4x MSAA SELECTIVE BLOOM PIPELINE
+    // =========================================================================
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(CONFIG.BACKGROUND_COLOR);
+    scene.fog = new THREE.FogExp2(CONFIG.BACKGROUND_COLOR, CONFIG.FOG_DENSITY);
+
+    const camera = new THREE.PerspectiveCamera(
+      CONFIG.CAMERA.fov,
+      window.innerWidth / window.innerHeight,
+      CONFIG.CAMERA.near,
+      CONFIG.CAMERA.far
+    );
+    camera.position.set(...CONFIG.CAMERA.position);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      alpha: false
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(...CONFIG.CAMERA.target);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.minDistance = 24.0;
+    controls.maxDistance = 110.0;
+    controls.minPolarAngle = 0.14;
+    controls.maxPolarAngle = Math.PI * 0.488;
+    controls.enabled = CONFIG.CAMERA.enableOrbit;
+    controls.update();
+
+    const maxSamples = Math.min(4, renderer.capabilities.maxSamples || 4);
+    const msaaTarget = new THREE.WebGLRenderTarget(
+      window.innerWidth,
+      window.innerHeight,
+      {
+        type: THREE.HalfFloatType,
+        samples: maxSamples
+      }
+    );
+
+    const composer = new EffectComposer(renderer, msaaTarget);
+    const renderPass = new RenderPass(scene, camera);
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      CONFIG.BLOOM.strength,
+      CONFIG.BLOOM.radius,
+      CONFIG.BLOOM.threshold
+    );
+    const outputPass = new OutputPass();
+    composer.addPass(renderPass);
+    composer.addPass(bloomPass);
+    composer.addPass(outputPass);
+
+    function updateResponsiveFov() {
+      const aspect = window.innerWidth / window.innerHeight;
+      const baseFovRad = THREE.MathUtils.degToRad(CONFIG.CAMERA.fov);
+      if (aspect < 1.25) {
+        const scale = 1.25 / Math.max(aspect, 0.52);
+        const adj = 2 * Math.atan(Math.tan(baseFovRad * 0.5) * Math.min(scale, 1.62));
+        camera.fov = THREE.MathUtils.radToDeg(adj);
+      } else {
+        camera.fov = CONFIG.CAMERA.fov;
+      }
+      camera.updateProjectionMatrix();
+    }
+    updateResponsiveFov();
+
+    // =========================================================================
+    // SHARED UNIFORMS & CUSTOM GLSL SHADERS
+    // =========================================================================
+    const sharedUniforms = {
+      uTime: { value: 0 },
+      uScanZ: { value: CONFIG.SCAN.startZ },
+      uScanActive: { value: 0 },
+      uBandWidth: { value: CONFIG.SCAN.bandHalfWidth },
+      uCoreWidth: { value: CONFIG.SCAN.coreWidth },
+      uKeyDir: { value: new THREE.Vector3(0.0, 0.90, 0.44).normalize() },
+      uRimDir: { value: new THREE.Vector3(0.0, 0.68, -0.73).normalize() },
+      uFogColor: { value: new THREE.Color(CONFIG.BACKGROUND_COLOR) },
+      uFogDensity: { value: CONFIG.FOG_DENSITY }
+    };
+
+    const trackedCoatingMaterials = [];
+
+    function createObsidianScanMaterial(options = {}) {
+      const {
+        baseColor = '#06070a',
+        fresnelIntensity = CONFIG.COATING.rimIntensity,
+        fresnelPower = CONFIG.COATING.rimPower,
+        specIntensity = CONFIG.COATING.topSheen,
+        topDiffuse = CONFIG.COATING.upperCoat,
+        scanGlow = 0.78,
+        trackCoating = true,
+        side = THREE.FrontSide
+      } = options;
+
+      const mat = new THREE.ShaderMaterial({
+        side,
+        uniforms: {
+          uTime: sharedUniforms.uTime,
+          uScanZ: sharedUniforms.uScanZ,
+          uScanActive: sharedUniforms.uScanActive,
+          uBandWidth: sharedUniforms.uBandWidth,
+          uCoreWidth: sharedUniforms.uCoreWidth,
+          uKeyDir: sharedUniforms.uKeyDir,
+          uRimDir: sharedUniforms.uRimDir,
+          uFogColor: sharedUniforms.uFogColor,
+          uFogDensity: sharedUniforms.uFogDensity,
+          uBaseColor: { value: new THREE.Color(baseColor) },
+          uRimIntensity: { value: fresnelIntensity },
+          uRimPower: { value: fresnelPower },
+          uTopSheen: { value: specIntensity },
+          uUpperCoat: { value: topDiffuse },
+          uScanGlow: { value: scanGlow }
+        },
+        vertexShader: /* glsl */ `
+          varying vec3 vWorldPos;
+          varying vec3 vWorldNormal;
+          varying vec3 vViewDir;
+
+          void main() {
+            vec4 localPos = vec4(position, 1.0);
+            vec3 localNorm = normal;
+            #ifdef USE_INSTANCING
+              localPos = instanceMatrix * localPos;
+              localNorm = mat3(instanceMatrix) * localNorm;
+            #endif
+            vec4 wp = modelMatrix * localPos;
+            vWorldPos = wp.xyz;
+            vWorldNormal = normalize(mat3(modelMatrix) * localNorm);
+            vViewDir = normalize(cameraPosition - wp.xyz);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uScanZ;
+          uniform float uScanActive;
+          uniform float uBandWidth;
+          uniform float uCoreWidth;
+          uniform vec3 uKeyDir;
+          uniform vec3 uRimDir;
+          uniform vec3 uFogColor;
+          uniform float uFogDensity;
+          uniform vec3 uBaseColor;
+          uniform float uRimIntensity;
+          uniform float uRimPower;
+          uniform float uTopSheen;
+          uniform float uUpperCoat;
+          uniform float uScanGlow;
+
+          varying vec3 vWorldPos;
+          varying vec3 vWorldNormal;
+          varying vec3 vViewDir;
+
+          void main() {
+            vec3 N = normalize(vWorldNormal);
+            vec3 V = normalize(vViewDir);
+            float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
+
+            // True grazing-silhouette Fresnel
+            float rimEdge = pow(1.0 - ndotv, uRimPower) * uRimIntensity;
+
+            // Gated Top Sheen & Upper Coat
+            float upMask = smoothstep(0.08, 0.88, N.y);
+            vec3 H = normalize(uKeyDir + V);
+            float spec = pow(max(dot(N, H), 0.0), 46.0) * uTopSheen * upMask;
+            float keyDiff = max(dot(N, uKeyDir), 0.0) * smoothstep(-0.1, 0.85, N.y) * uUpperCoat;
+            float backRim = pow(1.0 - ndotv, uRimPower * 0.85) * max(dot(N, uRimDir), 0.0) * (uRimIntensity * 0.36);
+
+            vec3 col = uBaseColor + vec3(0.95, 0.97, 1.0) * (keyDiff + spec + rimEdge + backRim);
+
+            // Sweeping +Z -> -Z X-Ray Laser Scan (strictly on excavator geometry)
+            float distZ = abs(vWorldPos.z - uScanZ);
+            float band = smoothstep(uBandWidth, 0.0, distZ) * uScanActive;
+            float laserCore = exp(-pow(distZ / uCoreWidth, 2.0)) * uScanActive;
+            float laserHalo = exp(-pow(distZ / (uCoreWidth * 4.2), 2.0)) * uScanActive;
+
+            float ribZ = smoothstep(0.08, 0.0, abs(fract(vWorldPos.z * 0.72) - 0.5));
+            float ribY = smoothstep(0.08, 0.0, abs(fract(vWorldPos.y * 0.85) - 0.5));
+            float structure = max(ribZ * 0.85, ribY * 0.45);
+            float xrayRim = pow(1.0 - ndotv, 2.3);
+
+            vec3 xrayTint = vec3(0.68, 0.80, 0.96) * band * (0.20 + 0.42 * xrayRim + 0.52 * structure) * uScanGlow;
+            col = mix(col, col * 0.55 + xrayTint, band * 0.85);
+            col += vec3(1.0) * (laserCore * 1.45 + laserHalo * 0.28);
+
+            // Exponential distance fog
+            float d = length(cameraPosition - vWorldPos);
+            float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * d * d);
+            col = mix(col, uFogColor, clamp(fogFactor, 0.0, 1.0));
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+
+      mat.userData.trackCoating = trackCoating;
+      if (trackCoating) trackedCoatingMaterials.push(mat);
+      return mat;
+    }
+
+    function createInternalXrayMaterial() {
+      return new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uScanZ: sharedUniforms.uScanZ,
+          uScanActive: sharedUniforms.uScanActive,
+          uBandWidth: sharedUniforms.uBandWidth,
+          uCoreWidth: sharedUniforms.uCoreWidth
+        },
+        vertexShader: /* glsl */ `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uScanZ;
+          uniform float uScanActive;
+          uniform float uBandWidth;
+          uniform float uCoreWidth;
+          varying vec3 vWorldPos;
+
+          void main() {
+            float distZ = abs(vWorldPos.z - uScanZ);
+            float band = smoothstep(uBandWidth * 1.08, 0.0, distZ) * uScanActive;
+            float core = exp(-pow(distZ / (uCoreWidth * 1.45), 2.0)) * uScanActive;
+            float alpha = band * 0.56 + core * 0.68;
+            if (alpha < 0.01) discard;
+            vec3 col = mix(vec3(0.62, 0.76, 0.96), vec3(1.0), core);
+            gl_FragColor = vec4(col * (0.88 + core * 0.72), alpha);
+          }
+        `
+      });
+    }
+
+    // =========================================================================
+    // COMPACTED OPEN-PIT MINE BENCH GROUND AT y = 0.0 (ZERO X-RAY SCAN BLEED)
+    // =========================================================================
+    function createConstructionGround() {
+      const geo = new THREE.PlaneGeometry(360, 360, 1, 1);
+      geo.rotateX(-Math.PI / 2);
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: sharedUniforms.uTime,
+          uFogColor: sharedUniforms.uFogColor
+        },
+        vertexShader: /* glsl */ `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uTime;
+          uniform vec3 uFogColor;
+          varying vec3 vWorldPos;
+
+          float hash21(vec2 p) {
+            p = fract(p * vec2(123.34, 456.21));
+            p += dot(p, p + 45.32);
+            return fract(p.x * p.y);
+          }
+
+          float valueNoise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            vec2 u = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(hash21(i + vec2(0.0, 0.0)), hash21(i + vec2(1.0, 0.0)), u.x),
+              mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+              u.y
+            );
+          }
+
+          float aaLine(float d, float width) {
+            float fw = max(fwidth(d), 0.002);
+            return 1.0 - smoothstep(width - fw * 0.85, width + fw * 1.15, abs(d));
+          }
+
+          float sdBox(vec2 p, vec2 c, vec2 b) {
+            vec2 d = abs(p - c) - b;
+            return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+          }
+
+          float trackAO(vec2 p, float cx, float cz) {
+            return exp(-pow((p.x - cx) / 1.35, 2.0) - pow((p.y - cz) / 2.65, 2.0));
+          }
+
+          void main() {
+            vec2 p = vWorldPos.xz;
+            float r = length(p - vec2(0.0, 0.5));
+
+            // 1. Dark compacted open-pit mine bench earth & mineral aggregate
+            float grainFine = hash21(floor(p * 18.0)) * 0.011;
+            float grainMed = valueNoise(p * 3.8) * 0.011;
+            float grainCoarse = valueNoise(p * 0.75) * 0.009;
+            vec3 benchCol = vec3(0.015, 0.017, 0.021) + vec3(grainFine + grainMed + grainCoarse);
+
+            vec3 V = normalize(cameraPosition - vWorldPos);
+            float grazing = pow(1.0 - max(V.y, 0.0), 3.4) * 0.020;
+            vec3 groundCol = benchCol + vec3(grazing);
+
+            // 2. Grounded contact shadows beneath 4 heavy crawler tracks, gantry & bucket wheel
+            float cAO = 0.0;
+            cAO += trackAO(p, -3.25, -1.15);
+            cAO += trackAO(p,  3.25, -1.15);
+            cAO += trackAO(p, -3.25, -6.45);
+            cAO += trackAO(p,  3.25, -6.45);
+
+            float gantryShadow = exp(-pow(p.x / 5.4, 2.0) - pow((p.y + 3.8) / 5.8, 2.0)) * 0.55;
+            float wheelShadow = exp(-pow(p.x / 2.2, 2.0) - pow((p.y - 11.6) / 4.2, 2.0)) * 0.62;
+            float boomCast = exp(-pow(p.x / 2.0, 2.0) - pow((p.y - 4.0) / 8.5, 2.0)) * 0.24;
+            float rearCast = exp(-pow(p.x / 2.6, 2.0) - pow((p.y + 11.5) / 5.2, 2.0)) * 0.22;
+
+            float shadow = clamp(cAO * 0.78 + gantryShadow + wheelShadow + boomCast + rearCast, 0.0, 0.92);
+            groundCol *= (1.0 - shadow * 0.86);
+
+            // 3. Open-pit haulage / bench survey grid & perimeter markings with traveling pulses
+            vec2 majorGrid = abs(fract(p * 0.125 - 0.5) - 0.5) / max(fwidth(p * 0.125), vec2(0.002));
+            float majorLine = (1.0 - min(min(majorGrid.x, majorGrid.y), 1.0)) * 0.24;
+
+            vec2 minorGrid = abs(fract(p * 0.5 - 0.5) - 0.5) / max(fwidth(p * 0.5), vec2(0.002));
+            float minorLine = (1.0 - min(min(minorGrid.x, minorGrid.y), 1.0)) * 0.055;
+
+            // Excavation bench perimeter box around crawler undercarriage
+            float dBenchOuter = abs(sdBox(p, vec2(0.0, -3.8), vec2(7.6, 8.2)));
+            float dBenchInner = abs(sdBox(p, vec2(0.0, -3.8), vec2(7.15, 7.75)));
+            float benchFrame = aaLine(dBenchOuter, 0.045) * 0.55 + aaLine(dBenchInner, 0.022) * 0.26;
+
+            // Cutting face line ahead of bucket wheel (+Z) & rear haulage hold bar (-Z)
+            float cutLine = aaLine(p.y - 17.6, 0.042) * smoothstep(24.0, 8.5, abs(p.x));
+            float rearHold = aaLine(p.y + 17.0, 0.036) * smoothstep(22.0, 8.5, abs(p.x));
+
+            // Longitudinal mine bench rails with animated traveling light pulses
+            float railDist = abs(abs(p.x) - 10.5);
+            float railLine = aaLine(railDist, 0.040) * smoothstep(64.0, 18.0, abs(p.y));
+            float pulseLong = 0.25 + 0.75 * pow(0.5 + 0.5 * sin(p.y * 0.22 - uTime * 2.1), 6.0);
+            float pulseCross = 0.25 + 0.75 * pow(0.5 + 0.5 * sin(p.x * 0.24 + uTime * 1.8), 6.0);
+
+            float markings = (majorLine + minorLine) * (1.0 - shadow * 0.65)
+                           + benchFrame * (0.62 + 0.38 * pulseLong)
+                           + (cutLine + rearHold) * (0.45 + 0.45 * pulseCross)
+                           + railLine * (0.34 + 0.48 * pulseLong);
+
+            // 4. Smooth radial fade into #000000 at horizon
+            float benchFade = 1.0 - smoothstep(26.0, 76.0, r);
+            float lineFade = 1.0 - smoothstep(30.0, 86.0, r);
+
+            vec3 finalCol = groundCol * benchFade + vec3(0.42, 0.49, 0.60) * markings * 0.34 * lineFade;
+            finalCol = mix(uFogColor, finalCol, clamp(max(benchFade, lineFade), 0.0, 1.0));
+
+            gl_FragColor = vec4(finalCol, 1.0);
+          }
+        `
+      });
+
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.y = 0.0;
+      scene.add(mesh);
+      return mesh;
+    }
+
+    // =========================================================================
+    // MATERIALS PALETTE (OBSIDIAN X-RAY HERO)
+    // =========================================================================
+    const materials = {
+      wheelMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.bucketWheel, fresnelIntensity: 0.78 }),
+      boomMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.boomsPylon }),
+      beltMat: createObsidianScanMaterial({ baseColor: '#030305', fresnelIntensity: 0.46, topDiffuse: 0.025 }),
+      pylonMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.boomsPylon }),
+      houseMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.houseCab }),
+      cabGlassMat: createObsidianScanMaterial({
+        baseColor: CONFIG.COATING.colors.cabWindows,
+        fresnelIntensity: 0.38,
+        fresnelPower: 3.6,
+        specIntensity: 0.34,
+        topDiffuse: 0.012,
+        trackCoating: false
+      }),
+      trimMat: createObsidianScanMaterial({
+        baseColor: CONFIG.COATING.colors.cablesHandrails,
+        fresnelIntensity: 0.84,
+        fresnelPower: 4.5,
+        specIntensity: 0.24,
+        topDiffuse: 0.055
+      }),
+      counterweightMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.counterweightBase }),
+      conveyorMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.boomsPylon }),
+      trackMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.crawlerTracks, fresnelIntensity: 0.62 }),
+      chassisMat: createObsidianScanMaterial({ baseColor: CONFIG.COATING.colors.counterweightBase }),
+      steelPinMat: createObsidianScanMaterial({
+        baseColor: '#171b24',
+        fresnelIntensity: 0.96,
+        fresnelPower: 4.0,
+        specIntensity: 0.42,
+        topDiffuse: 0.09,
+        trackCoating: false
+      }),
+      ledLensMat: new THREE.MeshBasicMaterial({ color: 0xe6f0ff }),
+      internalMat: createInternalXrayMaterial()
+    };
+
+    // =========================================================================
+    // PROCEDURAL GEOMETRY HELPERS (STRUTS, LATTICES, ROUNDED BOXES, X-RAY WIRES)
+    // =========================================================================
+    const _upAxis = new THREE.Vector3(0, 1, 0);
+    const _vDir = new THREE.Vector3();
+    const _vMid = new THREE.Vector3();
+
+    function addXrayWireframe(mesh, parent, threshold = 24) {
+      const edges = new THREE.EdgesGeometry(mesh.geometry, threshold);
+      const line = new THREE.LineSegments(edges, materials.internalMat);
+      line.position.copy(mesh.position);
+      line.rotation.copy(mesh.rotation);
+      line.scale.copy(mesh.scale);
+      parent.add(line);
+      return line;
+    }
+
+    function createRoundedBox(w, h, d, r = 0.05, segs = 2) {
+      const rc = Math.min(r, w * 0.42, h * 0.42, d * 0.42);
+      const shape = new THREE.Shape();
+      const hw = w * 0.5 - rc;
+      const hh = h * 0.5 - rc;
+      shape.moveTo(-hw, -hh - rc);
+      shape.lineTo(hw, -hh - rc);
+      shape.quadraticCurveTo(hw + rc, -hh - rc, hw + rc, -hh);
+      shape.lineTo(hw + rc, hh);
+      shape.quadraticCurveTo(hw + rc, hh + rc, hw, hh + rc);
+      shape.lineTo(-hw, hh + rc);
+      shape.quadraticCurveTo(-hw - rc, hh + rc, -hw - rc, hh);
+      shape.lineTo(-hw - rc, -hh);
+      shape.quadraticCurveTo(-hw - rc, -hh - rc, -hw, -hh - rc);
+
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: Math.max(0.01, d - rc * 2),
+        bevelEnabled: true,
+        bevelSegments: segs,
+        steps: 1,
+        bevelSize: rc,
+        bevelThickness: rc
+      });
+      geo.center();
+      return geo;
+    }
+
+    function addBeamBetween(parent, pA, pB, sx, sz, mat, isCylinder = false) {
+      _vDir.subVectors(pB, pA);
+      const len = _vDir.length();
+      if (len < 1e-4) return null;
+      _vMid.addVectors(pA, pB).multiplyScalar(0.5);
+
+      const geo = isCylinder
+        ? new THREE.CylinderGeometry(sx, sx, len, 10)
+        : new THREE.BoxGeometry(sx, len, sz);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(_vMid);
+      mesh.quaternion.setFromUnitVectors(_upAxis, _vDir.clone().normalize());
+      parent.add(mesh);
+      return mesh;
+    }
+
+    function addCableBetween(parent, pA, pB, radius = 0.032, mat = materials.trimMat) {
+      return addBeamBetween(parent, pA, pB, radius, radius, mat, true);
+    }
+
+    function addHandrailSegment(parent, pA, pB, height = 1.05, postSpacing = 1.45, mat = materials.trimMat) {
+      const dx = pB.x - pA.x;
+      const dy = pB.y - pA.y;
+      const dz = pB.z - pA.z;
+      const len = Math.hypot(dx, dy, dz);
+      if (len < 0.05) return;
+
+      const topA = new THREE.Vector3(pA.x, pA.y + height, pA.z);
+      const topB = new THREE.Vector3(pB.x, pB.y + height, pB.z);
+      const midA = new THREE.Vector3(pA.x, pA.y + height * 0.52, pA.z);
+      const midB = new THREE.Vector3(pB.x, pB.y + height * 0.52, pB.z);
+
+      addBeamBetween(parent, topA, topB, 0.026, 0.026, mat, true);
+      addBeamBetween(parent, midA, midB, 0.020, 0.020, mat, true);
+
+      const steps = Math.max(1, Math.round(len / postSpacing));
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const bx = THREE.MathUtils.lerp(pA.x, pB.x, t);
+        const by = THREE.MathUtils.lerp(pA.y, pB.y, t);
+        const bz = THREE.MathUtils.lerp(pA.z, pB.z, t);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, height, 6), mat);
+        post.position.set(bx, by + height * 0.5, bz);
+        parent.add(post);
+      }
+    }
+
+    function addVerticalLadder(parent, {
+      x, z, yBot, yTop,
+      normalX = -1, normalZ = 0,
+      width = 0.52,
+      standoff = 0.16,
+      rungSpacing = 0.28,
+      grabHeight = 0.95,
+      mat = materials.trimMat
+    }) {
+      // Outward normal (away from mounting face) & tangent (across ladder width)
+      const nLen = Math.hypot(normalX, normalZ) || 1;
+      const nx = normalX / nLen;
+      const nz = normalZ / nLen;
+      const tx = -nz;
+      const tz = nx;
+
+      const railR = 0.022;
+      const rungR = 0.015;
+      const halfW = width * 0.5;
+      const rx = x + nx * standoff;
+      const rz = z + nz * standoff;
+
+      const height = Math.max(0.2, yTop - yBot);
+      const topStraightY = yTop + Math.max(0, grabHeight);
+
+      // Twin vertical side rails + curved top grab-rail extensions returning over deck edge
+      [-1, 1].forEach((side) => {
+        const sx = rx + tx * halfW * side;
+        const sz = rz + tz * halfW * side;
+
+        // Main vertical rail from yBot up to grab-rail top
+        const bendR = grabHeight > 0.25 ? Math.min(0.14, grabHeight * 0.35) : 0;
+        const straightTop = bendR > 0 ? topStraightY - bendR : topStraightY;
+        addBeamBetween(
+          parent,
+          new THREE.Vector3(sx, yBot, sz),
+          new THREE.Vector3(sx, straightTop, sz),
+          railR, railR, mat, true
+        );
+
+        // Curved top grab-rail extension arching cleanly over deck edge onto platform
+        if (grabHeight > 0.25) {
+          const returnDepth = standoff + 0.16;
+          const p0 = new THREE.Vector3(sx, straightTop, sz);
+          const p1 = new THREE.Vector3(sx - nx * (bendR * 0.65), topStraightY, sz - nz * (bendR * 0.65));
+          const p2 = new THREE.Vector3(sx - nx * returnDepth, topStraightY, sz - nz * returnDepth);
+          const p3 = new THREE.Vector3(sx - nx * returnDepth, yTop, sz - nz * returnDepth);
+          addBeamBetween(parent, p0, p1, railR, railR, mat, true);
+          addBeamBetween(parent, p1, p2, railR, railR, mat, true);
+          addBeamBetween(parent, p2, p3, railR, railR, mat, true);
+        }
+      });
+
+      // Evenly spaced horizontal cylindrical rungs
+      const numRungs = Math.max(2, Math.round(height / rungSpacing));
+      for (let i = 1; i <= numRungs; i++) {
+        const t = i / (numRungs + 0.35);
+        const ry = yBot + height * t;
+        if (ry >= yTop - 0.04) continue;
+        addBeamBetween(
+          parent,
+          new THREE.Vector3(rx - tx * halfW, ry, rz - tz * halfW),
+          new THREE.Vector3(rx + tx * halfW, ry, rz + tz * halfW),
+          rungR, rungR, mat, true
+        );
+      }
+
+      // Standoff mounting brackets anchoring both rails flush into vertical face
+      const numBrackets = Math.max(2, Math.round(height / 1.15) + 1);
+      for (let i = 0; i < numBrackets; i++) {
+        const t = numBrackets === 1 ? 0.5 : i / (numBrackets - 1);
+        const by = THREE.MathUtils.lerp(yBot + 0.12, yTop - 0.08, t);
+        [-1, 1].forEach((side) => {
+          const sx = rx + tx * halfW * side;
+          const sz = rz + tz * halfW * side;
+          addBeamBetween(
+            parent,
+            new THREE.Vector3(sx, by, sz),
+            new THREE.Vector3(sx - nx * (standoff + 0.04), by, sz - nz * (standoff + 0.04)),
+            0.018, 0.018, mat, true
+          );
+        });
+      }
+    }
+
+    function addStairway(parent, pBot, pTop, width = 0.82, matFrame = materials.houseMat, matRail = materials.trimMat) {
+      const dir = new THREE.Vector3().subVectors(pTop, pBot);
+      const horizLen = Math.hypot(dir.x, dir.z);
+      const rise = Math.abs(dir.y);
+      const totalLen = dir.length();
+      const perp = new THREE.Vector3(-dir.z, 0, dir.x).normalize().multiplyScalar(width * 0.5);
+
+      // Twin stringer beams
+      [-1, 1].forEach((side) => {
+        const off = perp.clone().multiplyScalar(side);
+        addBeamBetween(parent, pBot.clone().add(off), pTop.clone().add(off), 0.06, 0.16, matFrame, false);
+        addHandrailSegment(parent, pBot.clone().add(off), pTop.clone().add(off), 0.98, 1.35, matRail);
+      });
+
+      // Individual horizontal steps
+      const numSteps = Math.max(5, Math.round(rise / 0.24));
+      const treadDepth = Math.min(0.32, (horizLen / numSteps) * 1.15);
+      const yaw = Math.atan2(dir.x, dir.z);
+      const treadGeo = new THREE.BoxGeometry(width - 0.06, 0.04, treadDepth);
+      for (let i = 1; i < numSteps; i++) {
+        const t = i / numSteps;
+        const tread = new THREE.Mesh(treadGeo, matFrame);
+        tread.position.set(
+          THREE.MathUtils.lerp(pBot.x, pTop.x, t),
+          THREE.MathUtils.lerp(pBot.y, pTop.y, t),
+          THREE.MathUtils.lerp(pBot.z, pTop.z, t)
+        );
+        tread.rotation.y = yaw;
+        parent.add(tread);
+      }
+    }
+
+    function addInsetBeamBetween(parent, pA, pB, sx, sz, mat, inset = 0.0, isCylinder = false) {
+      _vDir.subVectors(pB, pA);
+      const len = _vDir.length();
+      if (len < 1e-4) return null;
+      if (inset > 0 && len > inset * 2 + 0.04) {
+        const u = _vDir.clone().divideScalar(len);
+        const a = pA.clone().addScaledVector(u, inset);
+        const b = pB.clone().addScaledVector(u, -inset);
+        return addBeamBetween(parent, a, b, sx, sz, mat, isCylinder);
+      }
+      return addBeamBetween(parent, pA, pB, sx, sz, mat, isCylinder);
+    }
+
+    // Build a 3D space-frame lattice truss between two 4-corner cross-sections
+    function addLatticeTruss(parent, bays, mat, chordR = 0.11, strutR = 0.065) {
+      // bays: array of { c00, c10, c11, c01 } (BL, BR, TR, TL)
+      const inset = chordR * 0.25;
+      for (let i = 0; i < bays.length; i++) {
+        const b = bays[i];
+        // Cross frame ring (trimmed cleanly inside chord nodes)
+        addInsetBeamBetween(parent, b.c00, b.c10, strutR, strutR, mat, inset);
+        addInsetBeamBetween(parent, b.c10, b.c11, strutR, strutR, mat, inset);
+        addInsetBeamBetween(parent, b.c11, b.c01, strutR, strutR, mat, inset);
+        addInsetBeamBetween(parent, b.c01, b.c00, strutR, strutR, mat, inset);
+
+        if (i < bays.length - 1) {
+          const n = bays[i + 1];
+          // 4 main longitudinal chords
+          addBeamBetween(parent, b.c00, n.c00, chordR, chordR, mat);
+          addBeamBetween(parent, b.c10, n.c10, chordR, chordR, mat);
+          addBeamBetween(parent, b.c11, n.c11, chordR, chordR, mat);
+          addBeamBetween(parent, b.c01, n.c01, chordR, chordR, mat);
+
+          // Alternating Warren diagonals on sides, top, and bottom (trimmed cleanly at nodes)
+          if (i % 2 === 0) {
+            addInsetBeamBetween(parent, b.c00, n.c01, strutR, strutR, mat, inset);
+            addInsetBeamBetween(parent, b.c10, n.c11, strutR, strutR, mat, inset);
+            addInsetBeamBetween(parent, b.c01, n.c11, strutR * 0.85, strutR * 0.85, mat, inset);
+            addInsetBeamBetween(parent, b.c00, n.c10, strutR * 0.85, strutR * 0.85, mat, inset);
+          } else {
+            addInsetBeamBetween(parent, b.c01, n.c00, strutR, strutR, mat, inset);
+            addInsetBeamBetween(parent, b.c11, n.c10, strutR, strutR, mat, inset);
+            addInsetBeamBetween(parent, b.c11, n.c01, strutR * 0.85, strutR * 0.85, mat, inset);
+            addInsetBeamBetween(parent, b.c10, n.c00, strutR * 0.85, strutR * 0.85, mat, inset);
+          }
+        }
+      }
+    }
+
+    // Build a clean vertical/inclined tower truss with continuous chords, repeating X-bracing & optional open front portal
+    function addTowerLatticeTruss(parent, bays, mat, chordR = 0.16, girtR = 0.082, diagR = 0.064, openFrontBaseBay = true) {
+      if (bays.length < 2) return;
+      const first = bays[0];
+      const last = bays[bays.length - 1];
+      const inset = chordR * 0.28;
+
+      // 4 continuous full-length corner chords (zero segmented seam breaks)
+      addBeamBetween(parent, first.c00, last.c00, chordR, chordR, mat);
+      addBeamBetween(parent, first.c10, last.c10, chordR, chordR, mat);
+      addBeamBetween(parent, first.c11, last.c11, chordR, chordR, mat);
+      addBeamBetween(parent, first.c01, last.c01, chordR, chordR, mat);
+
+      for (let i = 0; i < bays.length; i++) {
+        const b = bays[i];
+        // Horizontal girts: skip base floor-level ring (anchored via baseplates & boom portal)
+        if (i > 0) {
+          addInsetBeamBetween(parent, b.c00, b.c10, girtR, girtR, mat, inset);
+          addInsetBeamBetween(parent, b.c10, b.c11, girtR, girtR, mat, inset);
+          addInsetBeamBetween(parent, b.c11, b.c01, girtR, girtR, mat, inset);
+          addInsetBeamBetween(parent, b.c01, b.c00, girtR, girtR, mat, inset);
+        }
+
+        if (i < bays.length - 1) {
+          const n = bays[i + 1];
+          // Back (-Z) face X-bracing on every bay
+          addInsetBeamBetween(parent, b.c00, n.c10, diagR, diagR, mat, inset);
+          addInsetBeamBetween(parent, b.c10, n.c00, diagR, diagR, mat, inset);
+
+          // Front (+Z) and side (-X/+X) face X-bracing above the open boom-pivot portal bay
+          if (!(openFrontBaseBay && i === 0)) {
+            addInsetBeamBetween(parent, b.c00, n.c01, diagR, diagR, mat, inset);
+            addInsetBeamBetween(parent, b.c01, n.c00, diagR, diagR, mat, inset);
+
+            addInsetBeamBetween(parent, b.c10, n.c11, diagR, diagR, mat, inset);
+            addInsetBeamBetween(parent, b.c11, n.c10, diagR, diagR, mat, inset);
+
+            addInsetBeamBetween(parent, b.c01, n.c11, diagR, diagR, mat, inset);
+            addInsetBeamBetween(parent, b.c11, n.c01, diagR, diagR, mat, inset);
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // PROCEDURAL MEGA BUCKET-WHEEL EXCAVATOR BUILDER
+    // =========================================================================
+    const rig = {
+      slewGroup: null,
+      bucketWheelGroup: null
+    };
+
+    function buildCrawlerTrackAssembly(trackWidth = 2.05, trackLen = 4.25, trackH = 1.48) {
+      const grp = new THREE.Group();
+      const endR = trackH * 0.455; // ~0.673m
+      const spanHalf = trackLen * 0.5 - endR; // ~1.452m
+      const yCenter = endR + 0.068; // grouser pad height = 0.068m -> bottom touches y = 0.000!
+
+      // Heavy central track frame girder
+      const frameBody = new THREE.Mesh(
+        createRoundedBox(trackWidth * 0.72, trackH * 0.56, spanHalf * 2.02, 0.06, 2),
+        materials.chassisMat
+      );
+      frameBody.position.set(0, yCenter, 0);
+      grp.add(frameBody);
+      addXrayWireframe(frameBody, grp);
+
+      // Side armor cheek skirts
+      [-trackWidth * 0.44, trackWidth * 0.44].forEach((sx) => {
+        const cheek = new THREE.Mesh(
+          createRoundedBox(0.14, trackH * 0.44, spanHalf * 1.95, 0.04, 2),
+          materials.chassisMat
+        );
+        cheek.position.set(sx, yCenter - 0.04, 0);
+        grp.add(cheek);
+      });
+
+      // Front drive sprocket & rear idler wheel
+      [-spanHalf, spanHalf].forEach((ez, idx) => {
+        const drum = new THREE.Mesh(
+          new THREE.CylinderGeometry(endR * 0.90, endR * 0.90, trackWidth * 0.86, 22),
+          materials.trackMat
+        );
+        drum.rotation.z = Math.PI * 0.5;
+        drum.position.set(0, yCenter, ez);
+        grp.add(drum);
+
+        const hubCap = new THREE.Mesh(
+          new THREE.CylinderGeometry(endR * 0.44, endR * 0.44, trackWidth * 0.98, 16),
+          materials.steelPinMat
+        );
+        hubCap.rotation.z = Math.PI * 0.5;
+        hubCap.position.set(0, yCenter, ez);
+        grp.add(hubCap);
+
+        // Sprocket drive lugs on the rear drive end
+        if (idx === 0) {
+          for (let t = 0; t < 12; t++) {
+            const ang = (t / 12) * Math.PI * 2;
+            const lug = new THREE.Mesh(new THREE.BoxGeometry(trackWidth * 0.90, 0.09, 0.11), materials.steelPinMat);
+            lug.position.set(0, yCenter + Math.sin(ang) * (endR * 0.92), ez + Math.cos(ang) * (endR * 0.92));
+            lug.rotation.x = -ang;
+            grp.add(lug);
+          }
+        }
+      });
+
+      // Bottom bogie rollers & top carrier rollers
+      const rollerGeo = new THREE.CylinderGeometry(0.19, 0.19, trackWidth * 0.88, 14);
+      rollerGeo.rotateZ(Math.PI * 0.5);
+      for (let i = -2; i <= 2; i++) {
+        const rMesh = new THREE.Mesh(rollerGeo, materials.steelPinMat);
+        rMesh.position.set(0, 0.26, i * (spanHalf * 0.42));
+        grp.add(rMesh);
+      }
+      const topRollerGeo = new THREE.CylinderGeometry(0.14, 0.14, trackWidth * 0.86, 12);
+      topRollerGeo.rotateZ(Math.PI * 0.5);
+      [-spanHalf * 0.55, 0, spanHalf * 0.55].forEach((tz) => {
+        const tr = new THREE.Mesh(topRollerGeo, materials.steelPinMat);
+        tr.position.set(0, yCenter + endR - 0.16, tz);
+        grp.add(tr);
+      });
+
+      // Continuous grouser track belt pads seated flush on y = 0.0
+      const padGeo = new THREE.BoxGeometry(trackWidth, 0.068, 0.30);
+      const ribGeo = new THREE.BoxGeometry(trackWidth * 0.96, 0.036, 0.075);
+
+      const addPad = (y, z, rx) => {
+        const pGrp = new THREE.Group();
+        pGrp.position.set(0, y, z);
+        pGrp.rotation.x = rx;
+        const pad = new THREE.Mesh(padGeo, materials.trackMat);
+        const rib = new THREE.Mesh(ribGeo, materials.trackMat);
+        rib.position.y = -0.048;
+        pGrp.add(pad, rib);
+        grp.add(pGrp);
+      };
+
+      // Bottom run (y = 0.068 -> rib bottom at y = 0.002, flush on mine bench)
+      const straightCount = 9;
+      for (let i = 0; i < straightCount; i++) {
+        const t = i / (straightCount - 1);
+        const z = THREE.MathUtils.lerp(-spanHalf, spanHalf, t);
+        addPad(0.068, z, 0);
+        addPad(yCenter + endR + 0.015, z, Math.PI);
+      }
+
+      // Curved front (+Z) & rear (-Z) wraps
+      const arcSteps = 7;
+      for (let i = 1; i < arcSteps; i++) {
+        const a = -Math.PI * 0.5 + (i / arcSteps) * Math.PI;
+        // Front arc (+Z)
+        addPad(yCenter + Math.sin(a) * (endR + 0.02), spanHalf + Math.cos(a) * (endR + 0.02), -(a + Math.PI * 0.5));
+        // Rear arc (-Z)
+        addPad(yCenter + Math.sin(a) * (endR + 0.02), -spanHalf - Math.cos(a) * (endR + 0.02), (a + Math.PI * 0.5));
+      }
+
+      // Heavy bogie pivot saddle / equalizer mount (clears top grouser ribs at y = 1.496m, seats into sideBeam at y = 1.93m)
+      const saddleBridge = new THREE.Mesh(createRoundedBox(trackWidth + 0.28, 0.16, 1.28, 0.04, 2), materials.chassisMat);
+      saddleBridge.position.set(0, 1.63, 0);
+      grp.add(saddleBridge);
+
+      // Twin side trunnion yoke plates straddling outside of track belt to tie track frame cleanly to saddle bridge
+      [-1, 1].forEach((sx) => {
+        const yokeArm = new THREE.Mesh(createRoundedBox(0.14, 0.96, 0.88, 0.03, 2), materials.chassisMat);
+        yokeArm.position.set(sx * (trackWidth * 0.5 + 0.09), 1.18, 0);
+        grp.add(yokeArm);
+
+        // Lower axle tie boss into track frame cheek
+        const tieBoss = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.18, 14), materials.steelPinMat);
+        tieBoss.rotation.z = Math.PI * 0.5;
+        tieBoss.position.set(sx * (trackWidth * 0.5 + 0.09), yCenter, 0);
+        grp.add(tieBoss);
+      });
+
+      // Upper equalizer pivot clevis seated cleanly into underside of main undercarriage sideBeam
+      const saddleClevis = new THREE.Mesh(createRoundedBox(trackWidth * 0.62, 0.26, 1.14, 0.04, 2), materials.chassisMat);
+      saddleClevis.position.set(0, 1.84, 0);
+      grp.add(saddleClevis);
+
+      // Transverse bogie equalizer pivot pin & end retainer caps
+      const pivotPin = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, trackWidth * 0.78, 16), materials.steelPinMat);
+      pivotPin.rotation.z = Math.PI * 0.5;
+      pivotPin.position.set(0, 1.83, 0);
+      grp.add(pivotPin);
+
+      // Internal crawler drive gearbox X-ray wireframe
+      const driveWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(trackWidth * 0.58, 0.55, spanHalf * 1.75)),
+        materials.internalMat
+      );
+      driveWire.position.set(0, yCenter, 0);
+      grp.add(driveWire);
+
+      return grp;
+    }
+
+    function buildDiggingBucket() {
+      // Sculpted curved heavy-plate digging bucket with side wear plates, lip arch & 5 hardened teeth
+      const bGrp = new THREE.Group();
+
+      // Curved scoop shell using extruded C-profile
+      const scoopShape = new THREE.Shape();
+      scoopShape.moveTo(-0.42, 0.0);
+      scoopShape.lineTo(0.46, 0.0);
+      scoopShape.quadraticCurveTo(0.76, 0.14, 0.80, 0.56);
+      scoopShape.quadraticCurveTo(0.74, 0.92, 0.34, 1.06);
+      scoopShape.lineTo(-0.30, 0.84);
+      scoopShape.lineTo(-0.24, 0.72);
+      scoopShape.lineTo(0.28, 0.90);
+      scoopShape.quadraticCurveTo(0.58, 0.80, 0.62, 0.52);
+      scoopShape.quadraticCurveTo(0.60, 0.22, 0.36, 0.14);
+      scoopShape.lineTo(-0.42, 0.14);
+      scoopShape.closePath();
+
+      const scoopWidth = 0.92;
+      const scoopGeo = new THREE.ExtrudeGeometry(scoopShape, {
+        depth: scoopWidth,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        bevelSize: 0.018,
+        bevelThickness: 0.018
+      });
+      scoopGeo.center();
+      // Rotate so width is along X, radial outward is +Y, tangential cut direction is +Z
+      scoopGeo.rotateY(Math.PI * 0.5);
+      const scoopMesh = new THREE.Mesh(scoopGeo, materials.wheelMat);
+      scoopMesh.position.set(0, 0.42, 0.06);
+      bGrp.add(scoopMesh);
+
+      // Side wear cheek plates
+      const cheekShape = new THREE.Shape();
+      cheekShape.moveTo(-0.40, 0.0);
+      cheekShape.lineTo(0.44, 0.0);
+      cheekShape.quadraticCurveTo(0.76, 0.18, 0.76, 0.58);
+      cheekShape.quadraticCurveTo(0.66, 0.90, 0.30, 1.02);
+      cheekShape.lineTo(-0.28, 0.80);
+      cheekShape.lineTo(-0.40, 0.0);
+      const cheekGeo = new THREE.ExtrudeGeometry(cheekShape, {
+        depth: 0.045,
+        bevelEnabled: false
+      });
+      cheekGeo.center();
+      cheekGeo.rotateY(Math.PI * 0.5);
+
+      [-scoopWidth * 0.50, scoopWidth * 0.50].forEach((cx) => {
+        const cheek = new THREE.Mesh(cheekGeo, materials.wheelMat);
+        cheek.position.set(cx, 0.42, 0.05);
+        bGrp.add(cheek);
+      });
+
+      // Reinforced cutting lip bar & 5 hardened digging teeth along the leading edge
+      const lipBar = new THREE.Mesh(
+        createRoundedBox(scoopWidth + 0.08, 0.12, 0.16, 0.02, 2),
+        materials.steelPinMat
+      );
+      lipBar.position.set(0, 0.82, 0.46);
+      lipBar.rotation.x = 0.42;
+      bGrp.add(lipBar);
+
+      const toothGeo = new THREE.ConeGeometry(0.058, 0.28, 5);
+      toothGeo.rotateX(Math.PI * 0.36);
+      for (let t = -2; t <= 2; t++) {
+        const tooth = new THREE.Mesh(toothGeo, materials.steelPinMat);
+        tooth.position.set(t * 0.20, 0.90, 0.56);
+        bGrp.add(tooth);
+      }
+
+      // Rear mounting gussets & discharge chute lip
+      [-0.36, 0.36].forEach((gx) => {
+        const gusset = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.26, 0.44), materials.chassisMat);
+        gusset.position.set(gx, 0.06, -0.22);
+        bGrp.add(gusset);
+      });
+
+      return bGrp;
+    }
+
+    function buildProceduralBucketWheelExcavator() {
+      const root = new THREE.Group();
+      root.name = 'MegaBucketWheelExcavator';
+
+      const slewCenterZ = -3.8;
+
+      const liftY = 0.42;
+      const crawlerZOffset = 2.65;
+
+      // =======================================================================
+      // 1. MULTI-TRACK CRAWLER UNDERCARRIAGE & LOWER GANTRY BASE (y = 0.0 -> 5.14)
+      // =======================================================================
+      const underGroup = new THREE.Group();
+      underGroup.name = 'CrawlerUndercarriage';
+
+      // 4 heavy-duty crawler track assemblies (front pair & rear pair), planted on y = 0.0 with clear longitudinal spacing
+      const crawlerCoords = [
+        [-3.25, slewCenterZ + crawlerZOffset],
+        [ 3.25, slewCenterZ + crawlerZOffset],
+        [-3.25, slewCenterZ - crawlerZOffset],
+        [ 3.25, slewCenterZ - crawlerZOffset]
+      ];
+      crawlerCoords.forEach(([cx, cz]) => {
+        const track = buildCrawlerTrackAssembly(2.05, 4.25, 1.48);
+        track.position.set(cx, 0.0, cz);
+        underGroup.add(track);
+      });
+
+      // Heavy equalizer bogie cross-beams bridging front & rear crawler pairs (underside at y = 1.93m, well clear of tracks)
+      [-3.25, 3.25].forEach((bx) => {
+        const sideBeam = new THREE.Mesh(createRoundedBox(1.12, 0.62, 6.0, 0.06, 2), materials.chassisMat);
+        sideBeam.position.set(bx, 1.82 + liftY, slewCenterZ);
+        underGroup.add(sideBeam);
+        addXrayWireframe(sideBeam, underGroup);
+      });
+      [slewCenterZ + crawlerZOffset, slewCenterZ - crawlerZOffset].forEach((bz) => {
+        const crossAxle = new THREE.Mesh(createRoundedBox(6.8, 0.72, 1.05, 0.06, 2), materials.chassisMat);
+        crossAxle.position.set(0, 1.94 + liftY, bz);
+        underGroup.add(crossAxle);
+        addXrayWireframe(crossAxle, underGroup);
+      });
+
+      // Expanded lower steel gantry deck pan with beveled/stepped upper profile
+      const gantryDeck = new THREE.Mesh(createRoundedBox(7.24, 0.56, 7.24, 0.08, 2), materials.chassisMat);
+      gantryDeck.position.set(0, 2.48 + liftY, slewCenterZ);
+      underGroup.add(gantryDeck);
+      addXrayWireframe(gantryDeck, underGroup);
+
+      // Expanded perimeter gantry service walkway deck (x = -4.16 -> +4.16, z = slewCenterZ ± 4.08)
+      const walkDeck = new THREE.Mesh(new THREE.BoxGeometry(8.32, 0.14, 8.16), materials.chassisMat);
+      walkDeck.position.set(0, 2.73 + liftY, slewCenterZ);
+      underGroup.add(walkDeck);
+
+      // Matching beveled/stepped perimeter deck pan bolsters over front & rear crawler bays
+      [-1, 1].forEach((sx) => {
+        [-crawlerZOffset, crawlerZOffset].forEach((dz) => {
+          const wingPan = new THREE.Mesh(createRoundedBox(0.32, 0.04, 2.45, 0.02, 2), materials.chassisMat);
+          wingPan.position.set(sx * 3.92, 2.80 + liftY, slewCenterZ + dz);
+          underGroup.add(wingPan);
+        });
+      });
+
+      // Structural under-deck perimeter fascia girders (recessed slightly for crisp step line)
+      [-4.07, 4.07].forEach((fx) => {
+        const longFascia = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 8.06), materials.chassisMat);
+        longFascia.position.set(fx, 2.57 + liftY, slewCenterZ);
+        underGroup.add(longFascia);
+      });
+      [-3.99, 3.99].forEach((fz) => {
+        const crossFascia = new THREE.Mesh(new THREE.BoxGeometry(8.02, 0.18, 0.14), materials.chassisMat);
+        crossFascia.position.set(0, 2.57 + liftY, slewCenterZ + fz);
+        underGroup.add(crossFascia);
+      });
+
+      // Under-deck outrigger cross-beams & diagonal knee-brace brackets tied solidly into sideBeam & crossAxle
+      [-1, 1].forEach((sx) => {
+        [-3.45, -crawlerZOffset, -1.25, 1.25, crawlerZOffset, 3.45].forEach((dz) => {
+          const outrigger = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.16, 0.16), materials.chassisMat);
+          outrigger.position.set(sx * 3.74, 2.57 + liftY, slewCenterZ + dz);
+          underGroup.add(outrigger);
+        });
+        // Diagonal knee-brace brackets from outer fascia into sideBeam outer web
+        [-crawlerZOffset, -1.35, 1.35, crawlerZOffset].forEach((dz) => {
+          addBeamBetween(
+            underGroup,
+            new THREE.Vector3(sx * 4.04, 2.50 + liftY, slewCenterZ + dz),
+            new THREE.Vector3(sx * 3.78, 1.92 + liftY, slewCenterZ + dz),
+            0.10, 0.12, materials.chassisMat, false
+          );
+        });
+      });
+      [-1, 1].forEach((szSign) => {
+        [-3.25, -1.95, -0.65, 0.65, 1.95, 3.25].forEach((ox) => {
+          const endBeam = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.56), materials.chassisMat);
+          endBeam.position.set(ox, 2.57 + liftY, slewCenterZ + szSign * 3.72);
+          underGroup.add(endBeam);
+        });
+        // Front & rear overhang knee-braces anchored into crossAxle (between crawler tracks, |x| <= 1.95)
+        [-1.95, -0.65, 0.65, 1.95].forEach((ox) => {
+          addBeamBetween(
+            underGroup,
+            new THREE.Vector3(ox, 2.50 + liftY, slewCenterZ + szSign * 3.94),
+            new THREE.Vector3(ox, 2.02 + liftY, slewCenterZ + szSign * (crawlerZOffset + 0.47)),
+            0.10, 0.12, materials.chassisMat, false
+          );
+        });
+      });
+
+      const wY = 2.80 + liftY;
+      const railH = 1.02;
+
+
+      // Central cylindrical slewing ring pedestal & toothed ball-race drum
+      const pedLower = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.85, 1.05, 32), materials.chassisMat);
+      pedLower.position.set(0, 3.28 + liftY, slewCenterZ);
+      underGroup.add(pedLower);
+      addXrayWireframe(pedLower, underGroup);
+
+      const slewGearRing = new THREE.Mesh(new THREE.CylinderGeometry(2.42, 2.42, 0.42, 36), materials.steelPinMat);
+      slewGearRing.position.set(0, 4.02 + liftY, slewCenterZ);
+      underGroup.add(slewGearRing);
+
+      const pedUpperFlange = new THREE.Mesh(new THREE.CylinderGeometry(2.62, 2.50, 0.44, 32), materials.chassisMat);
+      pedUpperFlange.position.set(0, 4.46 + liftY, slewCenterZ);
+      underGroup.add(pedUpperFlange);
+
+      // External vertical stiffener ribs around slewing pedestal
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2;
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.45, 0.36), materials.chassisMat);
+        rib.position.set(Math.sin(ang) * 2.58, 3.46 + liftY, slewCenterZ + Math.cos(ang) * 2.58);
+        rib.rotation.y = ang;
+        underGroup.add(rib);
+      }
+
+      root.add(underGroup);
+
+      // =======================================================================
+      // 2. SLEWING SUPERSTRUCTURE GROUP (Pivots at slewCenterZ = -3.8)
+      // =======================================================================
+      const slewGroup = new THREE.Group();
+      slewGroup.name = 'SlewingSuperstructure';
+      slewGroup.position.set(0, liftY, slewCenterZ);
+      rig.slewGroup = slewGroup;
+
+      // Main rotating turntable girder deck (y = 4.68 -> 5.46)
+      const slewDeck = new THREE.Mesh(createRoundedBox(4.8, 0.78, 7.6, 0.08, 2), materials.houseMat);
+      slewDeck.position.set(0, 5.06, -0.85);
+      slewGroup.add(slewDeck);
+      addXrayWireframe(slewDeck, slewGroup);
+
+      // Heavy boom pivot hinge brackets seated cleanly on slewDeck (clear of pylon legs & boom diagonals)
+      [-1.18, 1.18].forEach((bx) => {
+        const ear = new THREE.Mesh(createRoundedBox(0.30, 1.18, 1.05, 0.04, 2), materials.pylonMat);
+        ear.position.set(bx, 6.02, 2.35);
+        slewGroup.add(ear);
+
+        // Seated circular bearing boss collar flush on outer ear face (zero clipping)
+        const boss = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.06, 20), materials.chassisMat);
+        boss.rotation.z = Math.PI * 0.5;
+        boss.position.set(bx + Math.sign(bx) * 0.16, 6.02, 2.42);
+        slewGroup.add(boss);
+      });
+      const boomPivotPin = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 2.78, 20), materials.steelPinMat);
+      boomPivotPin.rotation.z = Math.PI * 0.5;
+      boomPivotPin.position.set(0, 6.02, 2.42);
+      slewGroup.add(boomPivotPin);
+
+      // =======================================================================
+      // 3. TOWERING CENTRAL A-FRAME SUSPENSION PYLON (y = 5.45 -> 15.2m)
+      // =======================================================================
+      const pylonGroup = new THREE.Group();
+      pylonGroup.name = 'AFrameSuspensionPylon';
+
+      // Main forward-leaning A-frame lattice tower (clear of mainHouse, cab, and boom pivot ears/pin)
+      const pylonBays = [];
+      const pLevels = 6;
+      for (let i = 0; i <= pLevels; i++) {
+        const t = i / pLevels;
+        const y = THREE.MathUtils.lerp(5.45, 14.65, t);
+        const zFront = THREE.MathUtils.lerp(2.65, 4.65, t);
+        const zBack = THREE.MathUtils.lerp(0.92, 3.15, t);
+        const hw = THREE.MathUtils.lerp(1.62, 1.12, t);
+        pylonBays.push({
+          c00: new THREE.Vector3(-hw, y, zBack),
+          c10: new THREE.Vector3( hw, y, zBack),
+          c11: new THREE.Vector3( hw, y, zFront),
+          c01: new THREE.Vector3(-hw, y, zFront)
+        });
+      }
+      addTowerLatticeTruss(pylonGroup, pylonBays, materials.pylonMat, 0.16, 0.082, 0.064, true);
+
+      // Clean steel base anchor plates seated flush on slewDeck under all 4 pylon legs
+      [pylonBays[0].c00, pylonBays[0].c10, pylonBays[0].c11, pylonBays[0].c01].forEach((pt) => {
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.36), materials.chassisMat);
+        plate.position.set(pt.x, 5.48, pt.z);
+        pylonGroup.add(plate);
+      });
+
+      // Triangulated rear tie-braces linking A-frame back chords cleanly to counterweight truss front (above roof)
+      [-1, 1].forEach((side) => {
+        const pNodeUpper = side < 0 ? pylonBays[4].c00 : pylonBays[4].c10;
+        const pNodeMid = side < 0 ? pylonBays[2].c00 : pylonBays[2].c10;
+        addBeamBetween(
+          pylonGroup,
+          pNodeUpper,
+          new THREE.Vector3(side * 1.45, 9.05, -0.50),
+          0.16, 0.18, materials.pylonMat
+        );
+        addBeamBetween(
+          pylonGroup,
+          pNodeUpper,
+          new THREE.Vector3(side * 1.45, 11.35, -0.50),
+          0.14, 0.16, materials.pylonMat
+        );
+        addBeamBetween(
+          pylonGroup,
+          pNodeMid,
+          new THREE.Vector3(side * 1.45, 9.05, -0.50),
+          0.14, 0.16, materials.pylonMat
+        );
+      });
+
+      // Top gantry sheave head block (y = 14.65 -> 15.10m)
+      const topHead = new THREE.Mesh(createRoundedBox(2.65, 0.65, 2.35, 0.06, 2), materials.pylonMat);
+      topHead.position.set(0, 14.78, 3.92);
+      pylonGroup.add(topHead);
+      addXrayWireframe(topHead, pylonGroup);
+
+      // Grooved top cable sheaves (front hoist set & rear backstay set)
+      const sheaveGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.12, 20);
+      sheaveGeo.rotateZ(Math.PI * 0.5);
+      [-0.85, -0.52, -0.18, 0.18, 0.52, 0.85].forEach((sx) => {
+        const sh = new THREE.Mesh(sheaveGeo, materials.steelPinMat);
+        sh.position.set(sx, 14.55, 4.95);
+        pylonGroup.add(sh);
+      });
+      const topAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.35, 16), materials.steelPinMat);
+      topAxle.rotation.z = Math.PI * 0.5;
+      topAxle.position.set(0, 14.55, 4.95);
+      pylonGroup.add(topAxle);
+
+      slewGroup.add(pylonGroup);
+
+      // =======================================================================
+      // 4. FORWARD LATTICE WHEEL BOOM & COLOSSAL 14-BUCKET WHEEL (+Z)
+      // =======================================================================
+      const wheelBoomGroup = new THREE.Group();
+      wheelBoomGroup.name = 'ForwardWheelBoom';
+
+      // 3D space-frame lattice truss boom starting cleanly at front face of pivot ears (z_s = +2.88 -> +10.05)
+      const boomBays = [];
+      const bSegments = 7;
+      for (let i = 0; i <= bSegments; i++) {
+        const t = i / bSegments;
+        const z = THREE.MathUtils.lerp(2.88, 10.05, t);
+        const yBot = THREE.MathUtils.lerp(4.72, 4.54, t);
+        const yTop = THREE.MathUtils.lerp(6.42, 6.22, t);
+        const hw = THREE.MathUtils.lerp(1.18, 1.08, t);
+        boomBays.push({
+          c00: new THREE.Vector3(-hw, yBot, z),
+          c10: new THREE.Vector3( hw, yBot, z),
+          c11: new THREE.Vector3( hw, yTop, z),
+          c01: new THREE.Vector3(-hw, yTop, z)
+        });
+      }
+      addLatticeTruss(wheelBoomGroup, boomBays, materials.boomMat, 0.12, 0.062);
+
+      // Internal troughed belt conveyor channel clearing boom pivot pin (z_s = 2.92 -> 10.05)
+      const beltLen = 7.13;
+      const beltTrough = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.14, beltLen), materials.beltMat);
+      beltTrough.position.set(0, 5.26, 6.485);
+      wheelBoomGroup.add(beltTrough);
+
+      [-0.60, 0.60].forEach((sx) => {
+        const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, beltLen), materials.boomMat);
+        skirt.position.set(sx, 5.44, 6.485);
+        wheelBoomGroup.add(skirt);
+      });
+
+      // Internal conveyor idler rollers (X-ray internal geometry!)
+      for (let iz = 2.8; iz <= 9.8; iz += 0.95) {
+        const rollerWire = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.11, 0.11, 1.10, 10)),
+          materials.internalMat
+        );
+        rollerWire.rotation.z = Math.PI * 0.5;
+        rollerWire.position.set(0, 5.14, iz);
+        wheelBoomGroup.add(rollerWire);
+      }
+
+      // Starboard (-X) maintenance catwalk & tubular handrails stopping cleanly at z_s = 10.00
+      const catwalk = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 7.60), materials.boomMat);
+      catwalk.position.set(-1.48, 4.66, 6.22);
+      wheelBoomGroup.add(catwalk);
+      addHandrailSegment(
+        wheelBoomGroup,
+        new THREE.Vector3(-1.78, 4.70, 2.45),
+        new THREE.Vector3(-1.78, 4.70, 10.00),
+        1.02,
+        1.5
+      );
+      addHandrailSegment(
+        wheelBoomGroup,
+        new THREE.Vector3(-1.78, 4.70, 10.00),
+        new THREE.Vector3(-1.12, 4.70, 10.00),
+        1.02,
+        1.0
+      );
+
+      // Wide bifurcated (forked) boom head yoke arms flaring out to x = ±1.48m (completely outside the rotating wheel & buckets!)
+      [-1, 1].forEach((side) => {
+        // Flared transition struts from boom tip (x = ±1.08, z = 10.05) to wide fork shoulder (x = ±1.48, z = 11.45)
+        addBeamBetween(
+          wheelBoomGroup,
+          new THREE.Vector3(side * 1.08, 6.18, 10.05),
+          new THREE.Vector3(side * 1.48, 5.58, 11.45),
+          0.26, 0.34, materials.boomMat
+        );
+        addBeamBetween(
+          wheelBoomGroup,
+          new THREE.Vector3(side * 1.08, 4.58, 10.05),
+          new THREE.Vector3(side * 1.48, 4.78, 11.45),
+          0.26, 0.34, materials.boomMat
+        );
+
+        // Straight heavy cheek girder running parallel outside the wheel to the axle bearing (z_s = 11.35 -> 15.65)
+        const forkArm = new THREE.Mesh(createRoundedBox(0.28, 1.18, 4.35, 0.05, 2), materials.boomMat);
+        forkArm.position.set(side * 1.48, 5.15, 13.52);
+        wheelBoomGroup.add(forkArm);
+        addXrayWireframe(forkArm, wheelBoomGroup);
+
+        // Heavy cylindrical axle bearing pillow block at boom fork tip
+        const bearingBlock = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.68, 0.68, 0.42, 22),
+          materials.chassisMat
+        );
+        bearingBlock.rotation.z = Math.PI * 0.5;
+        bearingBlock.position.set(side * 1.48, 5.15, 15.40);
+        wheelBoomGroup.add(bearingBlock);
+      });
+
+      // Suspension cable equalizer yoke & sheave block mounted behind bucket sweep (z_s = +9.75, y = 6.68)
+      const yokeBlock = new THREE.Mesh(createRoundedBox(2.25, 0.85, 1.05, 0.05, 2), materials.boomMat);
+      yokeBlock.position.set(0, 6.68, 9.75);
+      wheelBoomGroup.add(yokeBlock);
+      addXrayWireframe(yokeBlock, wheelBoomGroup);
+
+      [-0.82, -0.49, -0.16, 0.16, 0.49, 0.82].forEach((sx) => {
+        const bSheave = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.09, 18), materials.steelPinMat);
+        bSheave.rotation.z = Math.PI * 0.5;
+        bSheave.position.set(sx, 7.14, 9.75);
+        wheelBoomGroup.add(bSheave);
+      });
+
+      // Discharge ore receiving hopper positioned safely behind the bucket sweep (z_s = +9.82)
+      const chute = new THREE.Mesh(createRoundedBox(1.38, 1.35, 0.58, 0.05, 2), materials.chassisMat);
+      chute.position.set(0, 5.52, 9.82);
+      wheelBoomGroup.add(chute);
+
+      // Massive planetary bucket-wheel drive gearbox mounted on outer starboard face of fork arm (x = -1.98)
+      const gearboxHousing = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.86, 0.90, 0.88, 24),
+        materials.chassisMat
+      );
+      gearboxHousing.rotation.z = Math.PI * 0.5;
+      gearboxHousing.position.set(-1.98, 5.15, 15.40);
+      wheelBoomGroup.add(gearboxHousing);
+      addXrayWireframe(gearboxHousing, wheelBoomGroup);
+
+      // Internal planetary drive gearbox X-ray gears & drive shaft
+      const gearRingWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.TorusGeometry(0.64, 0.11, 8, 20)),
+        materials.internalMat
+      );
+      gearRingWire.rotation.y = Math.PI * 0.5;
+      gearRingWire.position.set(-1.96, 5.15, 15.40);
+      wheelBoomGroup.add(gearRingWire);
+      for (let g = 0; g < 3; g++) {
+        const ga = (g / 3) * Math.PI * 2;
+        const planet = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.20, 0.20, 0.65, 12)),
+          materials.internalMat
+        );
+        planet.rotation.z = Math.PI * 0.5;
+        planet.position.set(-1.96, 5.15 + Math.sin(ga) * 0.38, 15.40 + Math.cos(ga) * 0.38);
+        wheelBoomGroup.add(planet);
+      }
+
+      // Main static axle shaft spanning cleanly across both wide fork bearings
+      const mainAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 3.85, 22), materials.steelPinMat);
+      mainAxle.rotation.z = Math.PI * 0.5;
+      mainAxle.position.set(-0.10, 5.15, 15.40);
+      wheelBoomGroup.add(mainAxle);
+
+      // 6 Multi-strand forward hoist cables from A-frame top to boom tip yoke (clear of wheel)
+      [-0.85, -0.52, -0.18, 0.18, 0.52, 0.85].forEach((cx) => {
+        addCableBetween(
+          slewGroup,
+          new THREE.Vector3(cx, 14.62, 5.00),
+          new THREE.Vector3(cx * 0.96, 7.18, 9.78),
+          0.036,
+          materials.trimMat
+        );
+      });
+
+      // =======================================================================
+      // COLOSSAL ROTATING BUCKET WHEEL (8.4m outer diameter, 14 digging buckets)
+      // =======================================================================
+      const bucketWheelGroup = new THREE.Group();
+      bucketWheelGroup.name = 'RotatingBucketWheel';
+      bucketWheelGroup.position.set(0, 5.15, 15.40);
+      rig.bucketWheelGroup = bucketWheelGroup;
+
+      const R_outer = 4.20; // 8.4m outer rim diameter
+      const R_inner = 3.52;
+      const rimSepX = 0.56;
+
+      // Twin heavy structural steel outer rings & inner rings
+      [-rimSepX, rimSepX].forEach((rx) => {
+        const outerRim = new THREE.Mesh(
+          new THREE.TorusGeometry(R_outer, 0.155, 12, 56),
+          materials.wheelMat
+        );
+        outerRim.rotation.y = Math.PI * 0.5;
+        outerRim.position.x = rx;
+        bucketWheelGroup.add(outerRim);
+
+        const innerRim = new THREE.Mesh(
+          new THREE.TorusGeometry(R_inner, 0.125, 10, 48),
+          materials.wheelMat
+        );
+        innerRim.rotation.y = Math.PI * 0.5;
+        innerRim.position.x = rx;
+        bucketWheelGroup.add(innerRim);
+      });
+
+      // Solid cylindrical rim band connecting twin outer rims (cell-less ring body)
+      const rimWeb = new THREE.Mesh(
+        new THREE.CylinderGeometry(R_outer - 0.12, R_outer - 0.12, rimSepX * 2.0, 48, 1, true),
+        materials.wheelMat
+      );
+      rimWeb.rotation.z = Math.PI * 0.5;
+      bucketWheelGroup.add(rimWeb);
+
+      const innerWeb = new THREE.Mesh(
+        new THREE.CylinderGeometry(R_inner + 0.08, R_inner + 0.08, rimSepX * 2.0, 44, 1, true),
+        materials.wheelMat
+      );
+      innerWeb.rotation.z = Math.PI * 0.5;
+      bucketWheelGroup.add(innerWeb);
+
+      // Massive central wheel hub & flange
+      const wheelHub = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 1.52, 26), materials.wheelMat);
+      wheelHub.rotation.z = Math.PI * 0.5;
+      bucketWheelGroup.add(wheelHub);
+      addXrayWireframe(wheelHub, bucketWheelGroup);
+
+      // 8 Twin heavy radial structural spokes & cross-braces
+      const numSpokes = 8;
+      for (let s = 0; s < numSpokes; s++) {
+        const ang = (s / numSpokes) * Math.PI * 2;
+        const cy = Math.sin(ang);
+        const cz = Math.cos(ang);
+
+        [-rimSepX * 0.85, rimSepX * 0.85].forEach((sx) => {
+          const pHub = new THREE.Vector3(sx, cy * 0.92, cz * 0.92);
+          const pRim = new THREE.Vector3(sx, cy * R_outer, cz * R_outer);
+          addBeamBetween(bucketWheelGroup, pHub, pRim, 0.13, 0.24, materials.wheelMat);
+        });
+
+        // Cross tie-bar between twin spokes at mid-radius
+        addBeamBetween(
+          bucketWheelGroup,
+          new THREE.Vector3(-rimSepX * 0.85, cy * 2.35, cz * 2.35),
+          new THREE.Vector3( rimSepX * 0.85, cy * 2.35, cz * 2.35),
+          0.09, 0.09, materials.wheelMat
+        );
+      }
+
+      // 14 Curved heavy-plate digging buckets evenly spaced around the 8.4m wheel
+      const numBuckets = 14;
+      for (let i = 0; i < numBuckets; i++) {
+        const ang = (i / numBuckets) * Math.PI * 2;
+        const bucketHolder = new THREE.Group();
+        bucketHolder.rotation.x = ang;
+
+        const bucket = buildDiggingBucket();
+        bucket.position.set(0, R_outer - 0.10, 0);
+        bucketHolder.add(bucket);
+        bucketWheelGroup.add(bucketHolder);
+      }
+
+      // X-ray structural ring inside wheel
+      const wheelXray = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.TorusGeometry((R_outer + R_inner) * 0.5, 0.28, 6, 28)),
+        materials.internalMat
+      );
+      wheelXray.rotation.y = Math.PI * 0.5;
+      bucketWheelGroup.add(wheelXray);
+
+      wheelBoomGroup.add(bucketWheelGroup);
+      slewGroup.add(wheelBoomGroup);
+
+      // =======================================================================
+      // 5. CANTILEVERED OPERATOR CABIN & MULTI-DECK MACHINERY HOUSE
+      // =======================================================================
+      const houseGroup = new THREE.Group();
+      houseGroup.name = 'MachineryHouseAndCab';
+
+      // Main enclosed multi-deck machinery & transformer house (z_s = -4.5 -> +0.6, y = 5.45 -> 8.15)
+      const mainHouse = new THREE.Mesh(createRoundedBox(4.35, 2.68, 5.25, 0.06, 2), materials.houseMat);
+      mainHouse.position.set(0, 6.78, -1.92);
+      houseGroup.add(mainHouse);
+      addXrayWireframe(mainHouse, houseGroup);
+
+      // Vertical corrugated wall ribs along both sides of machinery house
+      for (let rz = -4.25; rz <= 0.45; rz += 0.42) {
+        [-2.20, 2.20].forEach((rx) => {
+          const rib = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.52, 0.08), materials.houseMat);
+          rib.position.set(rx, 6.78, rz);
+          houseGroup.add(rib);
+        });
+      }
+
+      // Roof equipment: centered ventilation penthouse & twin exhaust stacks with clean clearances
+      const roofPenthouse = new THREE.Mesh(createRoundedBox(1.85, 0.56, 2.45, 0.05, 2), materials.houseMat);
+      roofPenthouse.position.set(0.0, 8.40, -1.80);
+      houseGroup.add(roofPenthouse);
+
+      [-0.36, 0.36].forEach((ex) => {
+        const stackBase = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.08, 16), materials.chassisMat);
+        stackBase.position.set(ex, 8.16, -3.72);
+        const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.66, 16), materials.trimMat);
+        stack.position.set(ex, 8.45, -3.72);
+        houseGroup.add(stackBase, stack);
+      });
+
+      // Roof safety handrails around machinery house top deck (y = 8.12)
+      addHandrailSegment(houseGroup, new THREE.Vector3(-2.12, 8.12, 0.65), new THREE.Vector3(-2.12, 8.12, -4.48));
+      addHandrailSegment(houseGroup, new THREE.Vector3( 2.12, 8.12, 0.65), new THREE.Vector3( 2.12, 8.12, -4.48));
+      addHandrailSegment(houseGroup, new THREE.Vector3(-2.12, 8.12, -4.48), new THREE.Vector3( 2.12, 8.12, -4.48));
+
+      // Exterior wrap-around catwalk deck at machinery house base (y = 5.45)
+      const houseWalk = new THREE.Mesh(new THREE.BoxGeometry(5.65, 0.12, 6.25), materials.chassisMat);
+      houseWalk.position.set(0, 5.44, -1.75);
+      houseGroup.add(houseWalk);
+      // Continuous perimeter guardrails along clean rectangular houseWalk deck up to cabWalk step face
+      addHandrailSegment(houseGroup, new THREE.Vector3(-2.78, 5.50,  0.98), new THREE.Vector3(-2.78, 5.50, -4.82));
+      addHandrailSegment(houseGroup, new THREE.Vector3( 2.78, 5.50,  1.28), new THREE.Vector3( 2.78, 5.50, -4.82));
+      addHandrailSegment(houseGroup, new THREE.Vector3(-2.78, 5.50, -4.82), new THREE.Vector3( 2.78, 5.50, -4.82));
+
+      // Structural knee-brace outriggers supporting starboard houseWalk overhang into slewDeck girder
+      [-4.25, -2.95, -1.65, -0.35].forEach((bz) => {
+        addBeamBetween(
+          houseGroup,
+          new THREE.Vector3(-2.38, 4.84, bz),
+          new THREE.Vector3(-2.79, 5.38, bz),
+          0.08, 0.08, materials.houseMat, false
+        );
+      });
+
+      // Clean vertical step fascia & support columns beneath cabWalk rear edge (z = 0.975, y = 5.50 -> 5.87)
+      const cabStepFascia = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.37, 0.08), materials.chassisMat);
+      cabStepFascia.position.set(-2.37, 5.685, 1.015);
+      houseGroup.add(cabStepFascia);
+
+
+      // Cantilevered Operator Control Cabin on starboard (-X) side clear of pylon & house handrail
+      const cabGroup = new THREE.Group();
+      cabGroup.name = 'OperatorControlCabin';
+      cabGroup.position.set(-2.90, 6.45, 2.25);
+
+      // Cantilever support brackets under cab anchored cleanly to slewDeck
+      [-0.55, 0.55].forEach((cz) => {
+        addBeamBetween(
+          cabGroup,
+          new THREE.Vector3(1.15, -1.05, cz),
+          new THREE.Vector3(-0.65, -0.60, cz),
+          0.14, 0.14, materials.houseMat
+        );
+      });
+
+      // Cab lower body & roof canopy
+      const cabFloor = new THREE.Mesh(createRoundedBox(1.82, 0.52, 2.35, 0.05, 2), materials.houseMat);
+      cabFloor.position.set(0, -0.34, 0);
+      const cabRoof = new THREE.Mesh(createRoundedBox(1.92, 0.24, 2.55, 0.05, 2), materials.houseMat);
+      cabRoof.position.set(0, 1.04, 0.08);
+      const cabBack = new THREE.Mesh(createRoundedBox(1.78, 1.24, 0.55, 0.04, 2), materials.houseMat);
+      cabBack.position.set(0, 0.36, -0.92);
+      cabGroup.add(cabFloor, cabRoof, cabBack);
+      addXrayWireframe(cabFloor, cabGroup);
+
+      // Flush vertical recessed panoramic glazing enclosure seated cleanly between floor, roof & cabBack
+      const cabGlassCore = new THREE.Mesh(new THREE.BoxGeometry(1.74, 1.06, 1.78), materials.cabGlassMat);
+      cabGlassCore.position.set(0, 0.42, 0.23);
+      cabGroup.add(cabGlassCore);
+
+      // Vertical corner window mullions framing glazing corners flush from floor to roof
+      [[-0.87, 1.12], [0.87, 1.12], [-0.87, -0.62], [0.87, -0.62]].forEach(([mx, mz]) => {
+        const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.06, 0.09), materials.trimMat);
+        mullion.position.set(mx, 0.42, mz);
+        cabGroup.add(mullion);
+      });
+
+      // Cab exterior service balcony & handrail (trimmed cleanly clear of pylon leg)
+      const cabWalk = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.08, 2.65), materials.chassisMat);
+      cabWalk.position.set(-0.10, -0.58, 0.05);
+      cabGroup.add(cabWalk);
+      addHandrailSegment(cabGroup, new THREE.Vector3(-1.16, -0.54, 1.34), new THREE.Vector3( 0.95, -0.54, 1.34), 0.92, 1.05);
+      addHandrailSegment(cabGroup, new THREE.Vector3(-1.16, -0.54, 1.34), new THREE.Vector3(-1.16, -0.54, -1.24), 0.92, 1.05);
+      addHandrailSegment(cabGroup, new THREE.Vector3(-1.16, -0.54, -1.24), new THREE.Vector3( 0.14, -0.54, -1.24), 0.92, 1.05);
+      addHandrailSegment(cabGroup, new THREE.Vector3( 0.74, -0.54, -1.24), new THREE.Vector3( 0.95, -0.54, -1.24), 0.92, 0.50);
+
+      // Subtle exterior floodlight pod on cab side
+      const cabLight = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.14), materials.ledLensMat);
+      cabLight.position.set(-0.96, 0.96, 1.12);
+      cabLight.rotation.y = -Math.PI * 0.35;
+      cabGroup.add(cabLight);
+
+      houseGroup.add(cabGroup);
+
+      // Internal Machinery House X-ray Transformer, Winch Drum & Motor Blocks
+      const winchDrumWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.72, 0.72, 2.15, 18)),
+        materials.internalMat
+      );
+      winchDrumWire.rotation.z = Math.PI * 0.5;
+      winchDrumWire.position.set(0, 6.55, -0.65);
+      houseGroup.add(winchDrumWire);
+
+      const transBlockWire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(2.85, 1.65, 2.25)),
+        materials.internalMat
+      );
+      transBlockWire.position.set(0, 6.62, -3.15);
+      houseGroup.add(transBlockWire);
+
+      slewGroup.add(houseGroup);
+
+      // =======================================================================
+      // 6. REAR COUNTERWEIGHT TRUSS BOOM & MASSIVE BALLAST BLOCK (-Z)
+      // =======================================================================
+      const cwGroup = new THREE.Group();
+      cwGroup.name = 'CounterweightBoomAndBallast';
+
+      // Peaked triangular-to-rectangular counterweight lattice truss riding cleanly above roof penthouse & stacks
+      const cwBays = [];
+      const cwStations = [
+        { z: -0.50, yBot: 9.05, yTop: 11.35, hw: 1.45 },
+        { z: -2.40, yBot: 9.05, yTop: 12.15, hw: 1.40 }, // Towering rear truss apex
+        { z: -4.30, yBot: 8.95, yTop: 11.20, hw: 1.35 },
+        { z: -6.25, yBot: 8.65, yTop: 10.30, hw: 1.30 },
+        { z: -8.20, yBot: 8.35, yTop:  9.55, hw: 1.25 },
+        { z: -10.15, yBot: 8.05, yTop: 8.95, hw: 1.20 }
+      ];
+      cwStations.forEach((st) => {
+        cwBays.push({
+          c00: new THREE.Vector3(-st.hw, st.yBot, st.z),
+          c10: new THREE.Vector3( st.hw, st.yBot, st.z),
+          c11: new THREE.Vector3( st.hw, st.yTop, st.z),
+          c01: new THREE.Vector3(-st.hw, st.yTop, st.z)
+        });
+      });
+      addLatticeTruss(cwGroup, cwBays, materials.boomMat, 0.135, 0.072);
+
+      // Vertical support stanchions seated cleanly on mainHouse roof (y = 8.12) outside roofPenthouse & stacks
+      [cwStations[0], cwStations[1], cwStations[2]].forEach((st) => {
+        [-st.hw, st.hw].forEach((sx) => {
+          addBeamBetween(
+            cwGroup,
+            new THREE.Vector3(sx, 8.12, st.z),
+            new THREE.Vector3(sx, st.yBot, st.z),
+            0.14, 0.14, materials.boomMat
+          );
+          const pad = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.28), materials.chassisMat);
+          pad.position.set(sx, 8.14, st.z);
+          cwGroup.add(pad);
+        });
+      });
+
+      // Tensioned rear backstay cables from A-frame top to counterweight apex & rear tip
+      [-1.02, -0.42, 0.42, 1.02].forEach((cx) => {
+        addCableBetween(
+          slewGroup,
+          new THREE.Vector3(cx, 14.55, 3.05),
+          new THREE.Vector3(cx * 1.15, 12.15, -2.40),
+          0.036,
+          materials.trimMat
+        );
+      });
+      [-1.20, 1.20].forEach((cx) => {
+        addCableBetween(
+          slewGroup,
+          new THREE.Vector3(cx, 12.15, -2.40),
+          new THREE.Vector3(cx, 8.95, -10.15),
+          0.034,
+          materials.trimMat
+        );
+      });
+
+      // Massive suspended concrete/steel ballast counterweight block (z_s = -8.65 -> -11.55)
+      const ballastMain = new THREE.Mesh(
+        createRoundedBox(4.45, 2.28, 2.95, 0.08, 2),
+        materials.counterweightMat
+      );
+      ballastMain.position.set(0, 6.82, -10.05);
+      cwGroup.add(ballastMain);
+      addXrayWireframe(ballastMain, cwGroup);
+
+      // Ballast vertical steel tie-straps & segmented concrete slab seam grooves
+      [-1.55, -0.52, 0.52, 1.55].forEach((bx) => {
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.34, 3.02), materials.trimMat);
+        strap.position.set(bx, 6.82, -10.05);
+        cwGroup.add(strap);
+      });
+
+      // Rear ballast suspension hanger plates
+      [-1.22, 1.22].forEach((hx) => {
+        const hanger = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.35, 1.85), materials.boomMat);
+        hanger.position.set(hx, 8.05, -9.85);
+        cwGroup.add(hanger);
+      });
+
+      slewGroup.add(cwGroup);
+
+      // =======================================================================
+      // 7. LOWER REAR DISCHARGE CONVEYOR BOOM (-Z)
+      // =======================================================================
+      const dischargeGroup = new THREE.Group();
+      dischargeGroup.name = 'LowerDischargeConveyorBoom';
+
+      // Inclined steel lattice discharge boom suspended cleanly behind lower gantry railing (z_s = -4.05 -> -11.95)
+      const dcBays = [];
+      const dcSteps = 7;
+      for (let i = 0; i <= dcSteps; i++) {
+        const t = i / dcSteps;
+        const z = THREE.MathUtils.lerp(-4.05, -11.95, t);
+        const yBot = THREE.MathUtils.lerp(3.42, 5.15, t);
+        const yTop = THREE.MathUtils.lerp(4.35, 6.08, t);
+        const hw = THREE.MathUtils.lerp(0.76, 0.64, t);
+        dcBays.push({
+          c00: new THREE.Vector3(-hw, yBot, z),
+          c10: new THREE.Vector3( hw, yBot, z),
+          c11: new THREE.Vector3( hw, yTop, z),
+          c01: new THREE.Vector3(-hw, yTop, z)
+        });
+      }
+      addLatticeTruss(dischargeGroup, dcBays, materials.conveyorMat, 0.085, 0.048);
+
+      // Front suspension hanger brackets anchoring discharge boom top chords cleanly to slewDeck underside
+      [-0.76, 0.76].forEach((hx) => {
+        const hanger = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 0.22), materials.conveyorMat);
+        hanger.position.set(hx, 4.53, -4.05);
+        dischargeGroup.add(hanger);
+      });
+
+      // Internal discharge conveyor belt running along the inclined boom
+      const dcLen = Math.hypot(7.90, 1.73);
+      const dcPitch = Math.atan2(1.73, 7.90);
+      const dcBelt = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.12, dcLen), materials.beltMat);
+      dcBelt.position.set(0, 4.585, -8.00);
+      dcBelt.rotation.x = dcPitch;
+      dischargeGroup.add(dcBelt);
+
+      // Internal discharge conveyor idler rollers (X-ray)
+      for (let i = 1; i < 9; i++) {
+        const t = i / 9;
+        const idWire = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.085, 0.085, 0.86, 10)),
+          materials.internalMat
+        );
+        idWire.rotation.z = Math.PI * 0.5;
+        idWire.position.set(0, THREE.MathUtils.lerp(3.72, 5.45, t), THREE.MathUtils.lerp(-4.20, -11.80, t));
+        dischargeGroup.add(idWire);
+      }
+
+      // Discharge head pulley & deflector hood at rear tip
+      const dcHood = new THREE.Mesh(createRoundedBox(1.18, 1.05, 0.92, 0.05, 2), materials.conveyorMat);
+      dcHood.position.set(0, 5.58, -12.15);
+      dischargeGroup.add(dcHood);
+      addXrayWireframe(dcHood, dischargeGroup);
+
+      // Twin tensioned stay cables supporting discharge boom from upper rear machinery house wall (clears rear walkway handrail)
+      [-0.65, 0.65].forEach((cx) => {
+        const lug = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.16), materials.chassisMat);
+        lug.position.set(cx * 2.2, 7.65, -4.55);
+        slewGroup.add(lug);
+
+        addCableBetween(
+          slewGroup,
+          new THREE.Vector3(cx * 2.2, 7.65, -4.54),
+          new THREE.Vector3(cx, 5.97, -11.45),
+          0.028,
+          materials.trimMat
+        );
+      });
+
+      slewGroup.add(dischargeGroup);
+      root.add(slewGroup);
+
+      return root;
+    }
+
+    // =========================================================================
+    // GROUND & MODEL LOADING (OPTIONAL GLTFLOADER + PROCEDURAL FALLBACK)
+    // =========================================================================
+    createConstructionGround();
+    let excavatorGroup = null;
+
+    if (CONFIG.MODEL_URL && CONFIG.MODEL_URL.trim().length > 0) {
+      const loader = new GLTFLoader();
+      loader.load(
+        CONFIG.MODEL_URL,
+        (gltf) => {
+          const model = gltf.scene;
+          const box = new THREE.Box3().setFromObject(model);
+          const size = new THREE.Vector3();
+          box.getSize(size);
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          model.scale.setScalar(CONFIG.MODEL_TARGET_LENGTH / maxDim);
+          model.traverse((child) => {
+            if (child.isMesh) {
+              child.material = materials.boomMat;
+            }
+          });
+          excavatorGroup = model;
+          scene.add(excavatorGroup);
+        },
+        undefined,
+        (err) => {
+          console.warn('GLTFLoader failed for CONFIG.MODEL_URL; falling back to procedural excavator.', err);
+          excavatorGroup = buildProceduralBucketWheelExcavator();
+          scene.add(excavatorGroup);
+        }
+      );
+    } else {
+      excavatorGroup = buildProceduralBucketWheelExcavator();
+      scene.add(excavatorGroup);
+    }
+
+    // =========================================================================
+    // POINTER PARALLAX, KINEMATICS & ANIMATION LOOP
+    // =========================================================================
+    const coatingState = JSON.parse(JSON.stringify(CONFIG.COATING));
+
+    const mouseTarget = new THREE.Vector2(0, 0);
+    const mouseSmooth = new THREE.Vector2(0, 0);
+    let isOrbitDragging = false;
+
+    controls.addEventListener('start', () => { isOrbitDragging = true; });
+    controls.addEventListener('end', () => { isOrbitDragging = false; });
+
+    window.addEventListener('pointermove', (e) => {
+      mouseTarget.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseTarget.y = (e.clientY / window.innerHeight) * 2 - 1;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      updateResponsiveFov();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+      bloomPass.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+      sharedUniforms.uTime.value = elapsed;
+
+      // Periodic forward-to-rear (+Z -> -Z) X-Ray Laser Scan
+      const cyclePos = elapsed % CONFIG.SCAN.cycleDuration;
+      if (cyclePos <= CONFIG.SCAN.sweepDuration) {
+        const u = cyclePos / CONFIG.SCAN.sweepDuration;
+        const fadeIn = THREE.MathUtils.smoothstep(u, 0.0, 0.06);
+        const fadeOut = 1.0 - THREE.MathUtils.smoothstep(u, 0.94, 1.0);
+        sharedUniforms.uScanActive.value = fadeIn * fadeOut;
+        sharedUniforms.uScanZ.value = THREE.MathUtils.lerp(
+          CONFIG.SCAN.startZ,
+          CONFIG.SCAN.endZ,
+          u
+        );
+      } else {
+        sharedUniforms.uScanActive.value = 0.0;
+        sharedUniforms.uScanZ.value = CONFIG.SCAN.startZ + 40.0;
+      }
+
+      // Continuous rotation of colossal 14-bucket wheel around its axle
+      if (rig.bucketWheelGroup) {
+        const radPerSec = (coatingState.wheelRpm * Math.PI * 2) / 60.0;
+        rig.bucketWheelGroup.rotation.x += delta * radPerSec * coatingState.wheelDirection;
+      }
+
+      // Smooth superstructure slew interpolation
+      if (rig.slewGroup) {
+        const targetSlewRad = THREE.MathUtils.degToRad(coatingState.slewAngle);
+        rig.slewGroup.rotation.y += (targetSlewRad - rig.slewGroup.rotation.y) * 0.08;
+      }
+
+      // Incremental damped pointer parallax (paused during active orbit drag)
+      mouseSmooth.x += (mouseTarget.x - mouseSmooth.x) * CONFIG.CAMERA.parallaxDamping;
+      mouseSmooth.y += (mouseTarget.y - mouseSmooth.y) * CONFIG.CAMERA.parallaxDamping;
+
+      if (!isOrbitDragging) {
+        const desiredPX = mouseSmooth.x * CONFIG.CAMERA.parallaxStrengthX;
+        const desiredPY = -mouseSmooth.y * CONFIG.CAMERA.parallaxStrengthY;
+        camera.position.x += (desiredPX - (camera.userData.lastPX || 0));
+        camera.position.y += (desiredPY - (camera.userData.lastPY || 0));
+        camera.userData.lastPX = desiredPX;
+        camera.userData.lastPY = desiredPY;
+      }
+
+      controls.update();
+      composer.render();
+    }
+    animate();
+
+    // =========================================================================
+    // COLLAPSIBLE DARK-MODE COATING TUNER UI
+    // =========================================================================
+    const panelEl = document.getElementById('coating-panel');
+    const headerEl = document.getElementById('panel-header');
+
+    ['pointerdown', 'pointermove', 'wheel'].forEach((evt) => {
+      panelEl.addEventListener(evt, (e) => e.stopPropagation());
+    });
+
+    headerEl.addEventListener('click', () => {
+      panelEl.classList.toggle('collapsed');
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'h' || e.key === 'H') {
+        panelEl.classList.toggle('hidden');
+      }
+    });
+
+    function syncShaderUniforms() {
+      for (const mat of trackedCoatingMaterials) {
+        mat.uniforms.uRimIntensity.value = coatingState.rimIntensity;
+        mat.uniforms.uRimPower.value = coatingState.rimPower;
+        mat.uniforms.uTopSheen.value = coatingState.topSheen;
+        mat.uniforms.uUpperCoat.value = coatingState.upperCoat;
+      }
+    }
+
+    function bindSlider(id, valId, key, suffix = '', decimals = 2) {
+      const sl = document.getElementById(id);
+      const val = document.getElementById(valId);
+      sl.value = coatingState[key];
+      val.textContent = Number(coatingState[key]).toFixed(decimals) + suffix;
+      sl.addEventListener('input', () => {
+        coatingState[key] = parseFloat(sl.value);
+        val.textContent = coatingState[key].toFixed(decimals) + suffix;
+        syncShaderUniforms();
+      });
+    }
+
+    bindSlider('sl-rimIntensity', 'val-rimIntensity', 'rimIntensity', '', 2);
+    bindSlider('sl-rimPower', 'val-rimPower', 'rimPower', '', 1);
+    bindSlider('sl-topSheen', 'val-topSheen', 'topSheen', '', 2);
+    bindSlider('sl-upperCoat', 'val-upperCoat', 'upperCoat', '', 3);
+    bindSlider('sl-wheelRpm', 'val-wheelRpm', 'wheelRpm', ' rpm', 1);
+    bindSlider('sl-slewAngle', 'val-slewAngle', 'slewAngle', '°', 1);
+
+    const btnDirFwd = document.getElementById('btn-dir-fwd');
+    const btnDirRev = document.getElementById('btn-dir-rev');
+    function syncDirectionUI() {
+      btnDirFwd.classList.toggle('active', coatingState.wheelDirection >= 0);
+      btnDirRev.classList.toggle('active', coatingState.wheelDirection < 0);
+    }
+    btnDirFwd.addEventListener('click', () => {
+      coatingState.wheelDirection = 1;
+      syncDirectionUI();
+    });
+    btnDirRev.addEventListener('click', () => {
+      coatingState.wheelDirection = -1;
+      syncDirectionUI();
+    });
+    syncDirectionUI();
+
+    const colorBindings = [
+      ['col-boomsPylon', 'boomsPylon', [materials.boomMat, materials.pylonMat, materials.conveyorMat]],
+      ['col-bucketWheel', 'bucketWheel', [materials.wheelMat]],
+      ['col-houseCab', 'houseCab', [materials.houseMat]],
+      ['col-crawlerTracks', 'crawlerTracks', [materials.trackMat, materials.beltMat]],
+      ['col-counterweightBase', 'counterweightBase', [materials.counterweightMat, materials.chassisMat]],
+      ['col-cabWindows', 'cabWindows', [materials.cabGlassMat]],
+      ['col-cablesHandrails', 'cablesHandrails', [materials.trimMat]]
+    ];
+
+    for (const [id, key, mats] of colorBindings) {
+      const inp = document.getElementById(id);
+      inp.value = coatingState.colors[key];
+      inp.addEventListener('input', () => {
+        coatingState.colors[key] = inp.value;
+        mats.forEach((m) => m.uniforms.uBaseColor.value.set(inp.value));
+      });
+    }
+
+    const allBodyInp = document.getElementById('col-allBody');
+    allBodyInp.value = coatingState.colors.allBody;
+    allBodyInp.addEventListener('input', () => {
+      coatingState.colors.allBody = allBodyInp.value;
+      for (const [id, key, mats] of colorBindings) {
+        if (key === 'cabWindows') continue;
+        coatingState.colors[key] = allBodyInp.value;
+        document.getElementById(id).value = allBodyInp.value;
+        mats.forEach((m) => m.uniforms.uBaseColor.value.set(allBodyInp.value));
+      }
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      Object.assign(coatingState, JSON.parse(JSON.stringify(CONFIG.COATING)));
+      const sliderMap = [
+        ['rimIntensity', 'sl-rimIntensity', 'val-rimIntensity', '', 2],
+        ['rimPower', 'sl-rimPower', 'val-rimPower', '', 1],
+        ['topSheen', 'sl-topSheen', 'val-topSheen', '', 2],
+        ['upperCoat', 'sl-upperCoat', 'val-upperCoat', '', 3],
+        ['wheelRpm', 'sl-wheelRpm', 'val-wheelRpm', ' rpm', 1],
+        ['slewAngle', 'sl-slewAngle', 'val-slewAngle', '°', 1]
+      ];
+      for (const [k, sid, vid, suffix, dec] of sliderMap) {
+        document.getElementById(sid).value = coatingState[k];
+        document.getElementById(vid).textContent = Number(coatingState[k]).toFixed(dec) + suffix;
+      }
+      allBodyInp.value = coatingState.colors.allBody;
+      for (const [id, key, mats] of colorBindings) {
+        document.getElementById(id).value = coatingState.colors[key];
+        mats.forEach((m) => m.uniforms.uBaseColor.value.set(coatingState.colors[key]));
+      }
+      syncDirectionUI();
+      syncShaderUniforms();
+    });
+
+    document.getElementById('btn-copy-config').addEventListener('click', () => {
+      navigator.clipboard.writeText(JSON.stringify(coatingState, null, 2));
+    });
+
+    document.getElementById('btn-copy-html').addEventListener('click', () => {
+      const clone = document.documentElement.cloneNode(true);
+      const canvas = clone.querySelector('canvas');
+      if (canvas) canvas.remove();
+      navigator.clipboard.writeText('<!DOCTYPE html>\n' + clone.outerHTML);
+    });
+  </script>
+</body>
+</html>
